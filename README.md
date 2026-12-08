@@ -1,5 +1,7 @@
 # Go Dojo — Interactive Go Learning Web App
 
+**Live App:** https://go-dojo.org/
+
 **Go Dojo** is a zero-build, 100% offline web application for learning and practicing the board game **Go (Weiqi / Baduk)**. Learn the fundamentals through interactive drills, play full 9×9 or 13×13 games against a local AI opponent, and get an automated move-by-move strategic breakdown explaining how to improve in your next game.
 
 No build tools, Node.js, Python, or API keys are required.
@@ -39,10 +41,13 @@ After every completed or resigned game, the local coach analyzes the full game a
 
 ## Getting Started
 
-### Option 1: Open Directly (Zero Setup)
+### Option 1: Play Online
+Visit **https://go-dojo.org/** in any modern browser.
+
+### Option 2: Run Locally (Zero Setup)
 Double-click [`index.html`](index.html) or open it in any modern browser. All scripts, styles, SVG graphics, and synthesized Web Audio stone sounds run locally without a server.
 
-### Option 2: Run the Included Local Server (Windows / PowerShell)
+### Option 3: Run the Included Local Server (Windows / PowerShell)
 ```powershell
 pwsh -NoProfile -ExecutionPolicy Bypass -File .\serve.ps1 -Port 8080
 ```
