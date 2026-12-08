@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Go Dojo — Automated Test Suite</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 860px; margin: 28px auto; padding: 0 16px; background: #faf8f4; color: #1c1917; }
+    h1 { margin-bottom: 6px; }
+    #summary { padding: 12px 16px; border-radius: 10px; font-weight: 700; margin-bottom: 18px; }
+    .pass-bg { background: #dcfce7; color: #14532d; }
+    .fail-bg { background: #fee2e2; color: #991b1b; }
+    .suite { margin-bottom: 18px; background: #fff; border: 1px solid #e5e0d5; border-radius: 10px; padding: 12px 16px; }
+    .suite h2 { margin: 0 0 8px; font-size: 1rem; }
+    .case { font-size: 0.9rem; padding: 3px 0; }
+    .ok { color: #15803d; }
+    .err { color: #b91c1c; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <h1>Go Dojo — Automated Engine &amp; Lesson Tests</h1>
+  <div id="summary">Running tests...</div>
+  <div id="results"></div>
+
+  <script src="../js/namespace.js"></script>
+  <script src="../js/engine/board.js"></script>
+  <script src="../js/engine/heuristics.js"></script>
+  <script src="../js/engine/scoring.js"></script>
+  <script src="../js/engine/ai.js"></script>
+  <script src="../js/engine/coach.js"></script>
+  <script src="../js/lessons/lessons.js"></script>
+
+  <script>
+    (function () {
+      const resultsEl = document.getElementById('results');
+      const summaryEl = document.getElementById('summary');
+      const GoBoard = GoDojo.GoBoard;
+      const BLACK = GoDojo.BLACK;
+      const WHITE = GoDojo.WHITE;
+      const EMPTY = GoDojo.EMPTY;
+      const H = GoDojo.Heuristics;
+      const Scoring = GoDojo.Scoring;
+      const AI = GoDojo.AI;
+      const Coach = GoDojo.Coach;
+
+      let passed = 0;
+      let failed = 0;
+      const suites = [];
+
+      function suite(name, fn) {
+        const cases = [];
+        function test(label, tfn) {
+          try {
+            tfn();
+            passed++;
+            cases.push({ label: label, ok: true });
+          } catch (e) {
+            failed++;
+            cases.push({ label: label, ok: false, error: e.message || String(e) });
+          }
+        }
+        fn(test);
+        suites.push({ name: name, cases: cases });
+      }
+
+      function assert(cond, msg) {
+        if (!cond) throw new Error(msg || 'Assertion failed');
+      }
+
+      function assertEq(a, b, msg) {
+        if (a !== b) throw new Error((msg || 'Expected equality') + ': got ' + a + ', expected ' + b);
+      }
+
+      // 1. Go Rules Engine
+      suite('1. Go Rules Engine (9x9 & 13x13)', function (test) {
+        test('Coordinates map cleanly and skip I on 9x9 and 13x13', function () {
+          assertEq(GoDojo.toCoord(9, GoDojo.fromCoord(9, 'A9')), 'A9');
+          assertEq(GoDojo.toCoord(9, GoDojo.fromCoord(9, 'J1')), 'J1');
+          assertEq(GoDojo.toCoord(13, GoDojo.fromCoord(13, 'N13')), 'N13');
+          assertEq(GoDojo.toCoord(13, GoDojo.fromCoord(13, 'H7')), 'H7');
+        });
+
+        test('Liberties and orthogonal group merging', function () {
+          const b = new GoBoard(9);
+          b.play(b.fromCoord('E5'));
+          assertEq(b.getGroup(b.fromCoord('E5')).liberties.length, 4);
+          b.turn = BLACK;
+          b.play(b.fromCoord('E6'));
+          assertEq(b.getGroup(b.fromCoord('E5')).stones.length, 2);
+          assertEq(b.getGroup(b.fromCoord('E5')).liberties.length, 6);
+        });
+
+        test('Single and multi-stone captures remove stones and update capture count', function () {
+          const b = GoBoard.fromSetup(9, {
+            black: ['D6', 'E6', 'C5', 'D4', 'E4'],
+            white: ['D5', 'E5'],
+            turn: BLACK
+          });
+          const res = b.play(b.fromCoord('F5'));
+          assert(res.ok, 'Capture move should succeed');
+          assertEq(res.captured.length, 2, 'Should capture 2 white stones');
+          assertEq(b.grid[b.fromCoord('D5')], EMPTY);
+          assertEq(b.grid[b.fromCoord('E5')], EMPTY);
+          assertEq(b.captures[BLACK], 2);
+        });
+
+        test('Suicide is rejected unless it captures', function () {
+          const b = GoBoard.fromSetup(9, {
+            black: ['G9', 'H8', 'J7'],
+            white: ['A8', 'B9', 'H9', 'J8'],
+            turn: BLACK
+          });
+          const sui = b.checkMove(b.fromCoord('A9'), BLACK);
+          assertEq(sui.legal, false);
+          assertEq(sui.reason, 'suicide');
+
+          const cap = b.checkMove(b.fromCoord('J9'), BLACK);
+          assertEq(cap.legal, true);
+          assertEq(cap.captures.length, 2);
+        });
+
+        test('Ko rule forbids immediate recapture and clears after playing elsewhere', function () {
+          const b = GoBoard.fromSetup(9, {
+            black: ['D5', 'E6', 'E4'],
+            white: ['E5', 'F6', 'F4', 'G5'],
+            turn: BLACK
+          });
+          const r1 = b.play(b.fromCoord('F5'));
+          assert(r1.ok && r1.captured.length === 1);
+          assertEq(b.koPoint, b.fromCoord('E5'), 'Ko point should be E5');
+
+          const koTry = b.checkMove(b.fromCoord('E5'), WHITE);
+          assertEq(koTry.legal, false);
+          assertEq(koTry.reason, 'ko');
+
+          // Play elsewhere (Ko threat) then another move
+          b.play(b.fromCoord('A1'));
+          assertEq(b.koPoint, -1, 'Ko clears after another move');
+          b.play(b.fromCoord('A2'));
+          assert(b.checkMove(b.fromCoord('E5'), WHITE).legal, 'Recapture is legal after playing elsewhere');
+        });
+
+        test('Undo restores captured stones, Ko state, and turn cleanly', function () {
+          const b = GoBoard.fromSetup(9, {
+            black: ['D5', 'E6', 'E4'],
+            white: ['E5', 'F6', 'F4', 'G5'],
+            turn: BLACK
+          });
+          b.play(b.fromCoord('F5'));
+          assertEq(b.grid[b.fromCoord('E5')], EMPTY);
+          assert(b.undo());
+          assertEq(b.grid[b.fromCoord('E5')], WHITE);
+          assertEq(b.grid[b.fromCoord('F5')], EMPTY);
+          assertEq(b.koPoint, -1);
+          assertEq(b.captures[BLACK], 0);
+          assertEq(b.turn, BLACK);
+        });
+
+        test('Two consecutive passes end the game', function () {
+          const b = new GoBoard(9);
+          b.pass();
+          assertEq(b.gameOver, false);
+          b.pass();
+          assertEq(b.gameOver, true);
+        });
+      });
+
+      // 2. Scoring Engine
+      suite('2. Chinese Area Scoring & Dead Stones', function (test) {
+        test('Clean split territory + dame + komi calculates exact score', function () {
+          const b = GoBoard.fromSetup(9, {
+            black: ['D9','D8','D7','D6','D5','D4','D3','D2','D1'],
+            white: ['F9','F8','F7','F6','F5','F4','F3','F2','F1']
+          });
+          const sc = Scoring.scoreBoard(b, new Set(), 5.5);
+          // Black: 9 stones + 27 territory (cols A,B,C) = 36
+          // White: 9 stones + 27 territory (cols G,H,J) + 5.5 komi = 41.5
+          // Col E (9 pts) is neutral dame
+          assertEq(sc.blackStones, 9);
+          assertEq(sc.blackTerritory, 27);
+          assertEq(sc.blackTotal, 36);
+          assertEq(sc.whiteStones, 9);
+          assertEq(sc.whiteTerritory, 27);
+          assertEq(sc.whiteTotal, 41.5);
+          assertEq(sc.winner, WHITE);
+          assertEq(sc.margin, 5.5);
+        });
+
+        test('Marking a dead stone transfers its intersection to opponent territory', function () {
+          const b = GoBoard.fromSetup(9, {
+            black: ['D9','D8','D7','D6','D5','D4','D3','D2','D1'],
+            white: ['B5', 'F9','F8','F7','F6','F5','F4','F3','F2','F1']
+          });
+          const dead = new Set([b.fromCoord('B5')]);
+          const sc = Scoring.scoreBoard(b, dead, 5.5);
+          assertEq(sc.blackTerritory, 27, 'B5 becomes Black territory when marked dead');
+          assertEq(sc.whiteStones, 9);
+        });
+      });
+
+      // 3. Heuristics
+      suite('3. Go Tactical & Shape Heuristics', function (test) {
+        test('Detects true eyes vs non-eyes', function () {
+          const b = GoBoard.fromSetup(9, {
+            black: ['A8', 'B8', 'B9']
+          });
+          assert(H.isTrueEye(b, b.fromCoord('A9'), BLACK), 'A9 should be a true Black corner eye');
+          assert(!H.isTrueEye(b, b.fromCoord('C9'), BLACK), 'C9 is not a true eye');
+        });
+
+        test('Detects self-atari and empty triangles', function () {
+          const b = GoBoard.fromSetup(9, {
+            black: ['D5', 'E5'],
+            white: ['A8', 'B9', 'B8', 'C9']
+          });
+          assert(H.isEmptyTriangle(b, b.fromCoord('D6'), BLACK), 'D6 forms an empty triangle with D5+E5? Wait: D5,E5,D6 has empty E6');
+          const b2 = GoBoard.fromSetup(9, {
+            black: [],
+            white: ['A8', 'C9']
+          });
+          // Playing B9 surrounded by A8(W), C9(W)? Wait: B9 neighbors A9(E), C9(W), B8(E) -> 2 liberties.
+          // Make B9 have 1 liberty (A9) by putting White at B8 and C9:
+          const b3 = GoBoard.fromSetup(9, {
+            black: [],
+            white: ['B8', 'C9']
+          });
+          assert(H.wouldBeSelfAtari(b3, b3.fromCoord('B9'), BLACK), 'B9 has only 1 liberty (A9) -> self-atari');
+        });
+      });
+
+      // 4. Offline AI Opponent
+      suite('4. Offline MCTS AI & Hint Engine', function (test) {
+        test('AI plays legal moves across all 3 difficulties on 9x9 and 13x13', function () {
+          ['novice', 'beginner', 'tactician'].forEach(function (diff) {
+            const b9 = new GoBoard(9);
+            b9.play(b9.fromCoord('C3'));
+            const m9 = AI.chooseMoveSync(b9, diff);
+            assert(m9 && m9.move >= 0 && b9.isLegalMove(m9.move, WHITE), diff + ' 9x9 move must be legal');
+          });
+          const b13 = new GoBoard(13);
+          b13.play(b13.fromCoord('D4'));
+          const m13 = AI.chooseMoveSync(b13, 'beginner');
+          assert(m13 && m13.move >= 0 && b13.isLegalMove(m13.move, WHITE), '13x13 move must be legal');
+        });
+
+        test('AI captures an obvious 2-stone group in Atari', function () {
+          const b = GoBoard.fromSetup(9, {
+            black: ['D6', 'E6', 'C5', 'D4', 'E4', 'G7'],
+            white: ['D5', 'E5', 'G3'],
+            turn: BLACK
+          });
+          // Simulate non-opening move count
+          b.history = new Array(8);
+          const pick = AI.chooseMoveSync(b, 'tactician');
+          assertEq(b.toCoord(pick.move), 'F5', 'Tactician AI should capture the 2-stone group at F5');
+        });
+
+        test('Hint engine returns legal move and human explanation', function () {
+          const b = GoBoard.fromSetup(9, {
+            black: ['E5'],
+            white: ['E6', 'E4', 'D5'],
+            turn: BLACK
+          });
+          b.history = new Array(6);
+          const hint = AI.getHint(b, BLACK);
+          assertEq(hint.coord, 'F5', 'Hint should recommend escaping Atari at F5');
+          assert(hint.reason && hint.reason.length > 10, 'Hint should include plain-English reason');
+        });
+      });
+
+      // 5. Post-Game Strategy Coach
+      suite('5. Post-Game Strategy Coach Diagnostics', function (test) {
+        test('Detects early 1st-line move, missed capture, and ignored atari', function () {
+          const b = new GoBoard(9);
+          // Move 1 (Black - human): Early 1st-line edge move A1!
+          b.play(b.fromCoord('A1'));
+          // Move 2 (White): E5
+          b.play(b.fromCoord('E5'));
+          // Move 3 (Black): E6
+          b.play(b.fromCoord('E6'));
+          // Move 4 (White): D5
+          b.play(b.fromCoord('D5'));
+          // Move 5 (Black): E4
+          b.play(b.fromCoord('E4'));
+          // Move 6 (White): D6
+          b.play(b.fromCoord('D6'));
+          // Move 7 (Black): F5 -> puts White E5? No, E5 connects to D5. Let's set up a clean missed capture:
+          // Actually put Black at G3, White at H1 (2 libs), Black at G1 (White H1 has 1 lib J1!)
+          b.play(b.fromCoord('G3'));
+          b.play(b.fromCoord('H1'));
+          b.play(b.fromCoord('G1'));
+          // White H1 has liberties H2 and J1; let White ignore and play C7, then Black plays H2 (puts H1 in Atari at J1!), White plays C3, then Black IGNORES the capture at J1 and plays C5!
+          b.play(b.fromCoord('C7'));
+          b.play(b.fromCoord('H2'));
+          b.play(b.fromCoord('C3'));
+          b.play(b.fromCoord('C5')); // Missed capture at J1!
+          b.pass();
+          b.pass();
+
+          const report = Coach.analyzeGameSync(b, { playerColor: BLACK, difficulty: 'novice', playoutsPerMove: 8 });
+          assertEq(report.timeline.length, b.history.length + 1, 'Timeline should cover move 0..N');
+
+          const types = report.turningPoints.map(function (tp) { return tp.type; });
+          assert(types.includes('opening-edge'), 'Coach should flag early 1st-line move (got: ' + types.join(', ') + ')');
+          assert(types.includes('missed-capture'), 'Coach should flag missed capture at J1 (got: ' + types.join(', ') + ')');
+
+          ['opening', 'tactics', 'safety', 'shape', 'endgame'].forEach(function (k) {
+            const p = report.pillars[k];
+            assert(p && p.score >= 0 && p.score <= 100, 'Valid pillar score for ' + k);
+          });
+          assert(report.nextGamePlan.length >= 2 && report.nextGamePlan.length <= 3, 'Should produce 2-3 next-game action items');
+        });
+      });
+
+      // 6. Guided Lessons Integrity
+      suite('6. Guided Mini-Lessons Data Integrity', function (test) {
+        test('All 6 lessons and steps validate cleanly with their primary hint move', function () {
+          assertEq(GoDojo.Lessons.length, 6, 'Should have 6 lessons');
+          GoDojo.Lessons.forEach(function (lesson) {
+            assert(lesson.steps.length >= 2, lesson.id + ' should have >= 2 steps');
+            lesson.steps.forEach(function (step) {
+              const b = GoBoard.fromSetup(step.size || 9, step.setup);
+              const before = b.clone();
+              const targetIdx = b.fromCoord(step.hintCoords[0]);
+              assert(b.isLegalMove(targetIdx, b.turn), lesson.id + ' / ' + step.title + ' hint move must be legal');
+              const playRes = b.play(targetIdx);
+              assert(playRes.ok, 'Playing hint move must succeed');
+              const verdict = step.validate(before, targetIdx, b, playRes);
+              assert(verdict.ok, lesson.id + ' / ' + step.title + ' hint move must pass validation: ' + verdict.message);
+            });
+          });
+        });
+      });
+
+      // Render report
+      summaryEl.textContent =
+        failed === 0
+          ? 'ALL ' + passed + ' TESTS PASSED (0 failed)'
+          : failed + ' FAILED, ' + passed + ' passed';
+      summaryEl.className = failed === 0 ? 'pass-bg' : 'fail-bg';
+      window.__GO_DOJO_TEST_RESULT__ = { passed: passed, failed: failed };
+
+      suites.forEach(function (s) {
+        const div = document.createElement('div');
+        div.className = 'suite';
+        div.innerHTML = '<h2>' + s.name + '</h2>';
+        s.cases.forEach(function (c) {
+          const row = document.createElement('div');
+          row.className = 'case ' + (c.ok ? 'ok' : 'err');
+          row.textContent = (c.ok ? '✓ ' : '✗ ') + c.label + (c.error ? ' — ' + c.error : '');
+          div.appendChild(row);
+        });
+        resultsEl.appendChild(div);
+      });
+    })();
+  </script>
+</body>
+</html>

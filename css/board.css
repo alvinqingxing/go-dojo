@@ -1,0 +1,161 @@
+/* SVG Go Board Container */
+.board-stage {
+  width: 100%;
+  max-width: 560px;
+  aspect-ratio: 1 / 1;
+  position: relative;
+  border-radius: 12px;
+  padding: 6px;
+  background: linear-gradient(145deg, var(--board-frame), #744c1f);
+  box-shadow: var(--board-shadow);
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.go-board-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 8px;
+}
+
+.board-hit {
+  cursor: pointer;
+}
+
+.board-hit.disabled {
+  cursor: default;
+}
+
+.board-coord-label {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  fill: var(--board-coord);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Stones */
+.stone-group {
+  pointer-events: none;
+}
+
+.stone-enter {
+  animation: stoneDrop 140ms cubic-bezier(0.2, 0.9, 0.3, 1.15);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes stoneDrop {
+  from {
+    transform: scale(0.84);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.ghost-stone {
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 90ms ease;
+}
+
+.board-hit:hover .ghost-stone,
+.board-hit:focus-visible .ghost-stone {
+  opacity: 0.48;
+}
+
+/* Overlays */
+.atari-ring {
+  fill: none;
+  stroke: #dc2626;
+  stroke-width: 2.6;
+  stroke-dasharray: 5 3;
+  pointer-events: none;
+  animation: atariPulse 1.3s ease-in-out infinite;
+}
+
+@keyframes atariPulse {
+  0%, 100% { opacity: 0.95; }
+  50% { opacity: 0.45; }
+}
+
+.low-lib-ring {
+  fill: none;
+  stroke: #d97706;
+  stroke-width: 1.8;
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.liberty-dot {
+  pointer-events: none;
+  opacity: 0.9;
+}
+
+.hint-ring {
+  fill: rgba(21, 128, 61, 0.18);
+  stroke: #15803d;
+  stroke-width: 3;
+  pointer-events: none;
+  animation: hintPulse 1.4s ease-in-out infinite;
+}
+
+@keyframes hintPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+.target-ring {
+  fill: rgba(29, 78, 216, 0.15);
+  stroke: #1d4ed8;
+  stroke-width: 2.5;
+  stroke-dasharray: 4 3;
+  pointer-events: none;
+}
+
+.coach-played-ring {
+  fill: rgba(194, 65, 12, 0.2);
+  stroke: #dc2626;
+  stroke-width: 3;
+  pointer-events: none;
+}
+
+.coach-best-ring {
+  fill: rgba(21, 128, 61, 0.22);
+  stroke: #15803d;
+  stroke-width: 3.2;
+  pointer-events: none;
+}
+
+.dead-stone-overlay {
+  opacity: 0.42;
+}
+
+.dead-mark {
+  stroke: #dc2626;
+  stroke-width: 3;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.territory-marker {
+  pointer-events: none;
+}
+
+.move-badge-text {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  pointer-events: none;
+  user-select: none;
+}
+
+.ko-marker {
+  fill: none;
+  stroke: #b91c1c;
+  stroke-width: 2.2;
+  pointer-events: none;
+}

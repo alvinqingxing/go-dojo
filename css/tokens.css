@@ -1,0 +1,148 @@
+:root {
+  color-scheme: light;
+
+  /* Surfaces — Washi paper & Warm stone */
+  --bg-app: #f4efe6;
+  --bg-surface: #fbf8f3;
+  --bg-elevated: #ffffff;
+  --bg-subtle: #ede6d9;
+  --bg-muted: #e5dccb;
+
+  /* Ink typography */
+  --text-primary: #1c1917;
+  --text-secondary: #57534e;
+  --text-muted: #78716c;
+  --text-inverse: #faf7f2;
+
+  /* Borders & dividers */
+  --border-subtle: rgba(28, 25, 23, 0.1);
+  --border-strong: rgba(28, 25, 23, 0.2);
+
+  /* Brand & semantic accents */
+  --accent-primary: #b45309;       /* Warm Kaya Amber */
+  --accent-primary-hover: #92400e;
+  --accent-primary-soft: rgba(180, 83, 9, 0.12);
+
+  --accent-good: #15803d;          /* Pine Emerald */
+  --accent-good-soft: rgba(21, 128, 61, 0.12);
+
+  --accent-warn: #c2410c;          /* Vermilion */
+  --accent-warn-soft: rgba(194, 65, 12, 0.12);
+
+  --accent-danger: #b91c1c;        /* Crimson */
+  --accent-danger-soft: rgba(185, 28, 28, 0.12);
+
+  --accent-info: #1d4ed8;          /* Indigo */
+  --accent-info-soft: rgba(29, 78, 216, 0.11);
+
+  /* Board Kaya wood palette */
+  --board-frame: #a47135;
+  --board-wood-light: #e5c075;
+  --board-wood-mid: #d6aa55;
+  --board-wood-dark: #c1913e;
+  --board-line: #3b2a14;
+  --board-coord: #6b4e24;
+  --board-shadow: 0 18px 40px -16px rgba(45, 29, 8, 0.35), 0 4px 12px rgba(45, 29, 8, 0.14);
+
+  /* Shadows & radii */
+  --shadow-sm: 0 1px 2px rgba(28, 25, 23, 0.06);
+  --shadow-md: 0 6px 20px -6px rgba(28, 25, 23, 0.12);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+
+  /* Typography */
+  --font-sans: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: Georgia, "Times New Roman", serif;
+  --font-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg-app: #141413;
+  --bg-surface: #1d1c1a;
+  --bg-elevated: #262522;
+  --bg-subtle: #2b2926;
+  --bg-muted: #35322e;
+
+  --text-primary: #f5f2eb;
+  --text-secondary: #b9b3a7;
+  --text-muted: #8b857a;
+  --text-inverse: #141413;
+
+  --border-subtle: rgba(245, 242, 235, 0.1);
+  --border-strong: rgba(245, 242, 235, 0.22);
+
+  --accent-primary: #e09f3e;
+  --accent-primary-hover: #ebb45b;
+  --accent-primary-soft: rgba(224, 159, 62, 0.16);
+
+  --accent-good: #4ade80;
+  --accent-good-soft: rgba(74, 222, 128, 0.15);
+
+  --accent-warn: #fb923c;
+  --accent-warn-soft: rgba(251, 146, 60, 0.15);
+
+  --accent-danger: #f87171;
+  --accent-danger-soft: rgba(248, 113, 113, 0.16);
+
+  --accent-info: #60a5fa;
+  --accent-info-soft: rgba(96, 165, 250, 0.15);
+
+  --board-frame: #6d4b22;
+  --board-wood-light: #caa156;
+  --board-wood-mid: #b68c42;
+  --board-wood-dark: #9c7430;
+  --board-line: #2a1d0d;
+  --board-coord: #473215;
+  --board-shadow: 0 22px 46px -14px rgba(0, 0, 0, 0.65), 0 4px 12px rgba(0, 0, 0, 0.45);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 10px 26px -8px rgba(0, 0, 0, 0.5);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--bg-app);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, input, select {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

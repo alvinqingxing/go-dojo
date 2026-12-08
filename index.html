@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Go Dojo — Learn, Play &amp; Master Go</title>
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/board.css" />
+</head>
+<body>
+  <header class="app-header">
+    <a class="brand" href="#play" id="brand-home">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 28 28" width="22" height="22">
+          <line x1="7" y1="3" x2="7" y2="25" stroke="#3b2a14" stroke-width="1.3" />
+          <line x1="21" y1="3" x2="21" y2="25" stroke="#3b2a14" stroke-width="1.3" />
+          <line x1="3" y1="7" x2="25" y2="7" stroke="#3b2a14" stroke-width="1.3" />
+          <line x1="3" y1="21" x2="25" y2="21" stroke="#3b2a14" stroke-width="1.3" />
+          <circle cx="9.5" cy="9.5" r="5.3" fill="#18181b" />
+          <circle cx="18.5" cy="18.5" r="5.3" fill="#fafaf9" stroke="#57534e" stroke-width="0.8" />
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">Go Dojo</div>
+        <div class="brand-sub">Interactive Go Trainer</div>
+      </div>
+    </a>
+
+    <nav class="main-nav" role="tablist" aria-label="Main workspaces">
+      <button class="nav-tab" role="tab" id="tab-learn" data-view="learn" aria-selected="false">
+        Learn <span class="nav-badge" id="nav-lessons-badge">0/6</span>
+      </button>
+      <button class="nav-tab" role="tab" id="tab-play" data-view="play" aria-selected="true">
+        Play vs AI
+      </button>
+      <button class="nav-tab" role="tab" id="tab-coach" data-view="coach" aria-selected="false">
+        Strategy Coach <span class="nav-badge" id="nav-coach-badge" hidden>New</span>
+      </button>
+    </nav>
+
+    <div class="header-actions">
+      <button class="btn btn-icon" id="btn-rules" type="button" title="Quick Go Rules">Rules</button>
+      <button class="btn btn-icon" id="btn-sound" type="button" aria-pressed="true" title="Toggle stone sounds">Sound: On</button>
+      <button class="btn btn-icon" id="btn-theme" type="button" title="Switch Light / Dark theme">Dark</button>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- ==================== LEARN VIEW ==================== -->
+    <section class="view-panel" id="view-learn" aria-labelledby="tab-learn">
+      <div class="workspace-grid workspace-grid--learn">
+        <aside class="card card-compact lesson-rail">
+          <div class="card-header">
+            <h2 class="card-title">Guided Lessons</h2>
+            <span class="pill pill-good" id="lessons-progress-pill">0 / 6</span>
+          </div>
+          <div class="lesson-list" id="lesson-list"></div>
+        </aside>
+
+        <div class="board-column">
+          <div class="hud-bar">
+            <div class="player-chip">
+              <span class="stone-dot stone-dot--black"></span>
+              <span id="lesson-board-label">Interactive Drill</span>
+            </div>
+            <div class="hud-center" id="lesson-step-counter">Step 1 of 2</div>
+            <div class="player-chip player-chip--right">
+              <div class="step-dots" id="lesson-step-dots"></div>
+            </div>
+          </div>
+          <div class="board-stage" id="lesson-board-host"></div>
+        </div>
+
+        <div class="side-column">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title" id="lesson-title">Loading lesson...</h2>
+                <p class="card-subtitle" id="lesson-subtitle"></p>
+              </div>
+              <span class="pill pill-neutral" id="lesson-time-pill">~2 min</span>
+            </div>
+            <p id="lesson-body" style="margin: 0 0 14px; font-size: 0.92rem;"></p>
+            <div class="banner banner-primary" id="lesson-goal-box" style="margin-bottom: 12px;">
+              <strong>Your task:</strong> <span id="lesson-goal-text"></span>
+            </div>
+            <div class="banner" id="lesson-feedback" hidden role="status" aria-live="polite" style="margin-bottom: 12px;"></div>
+            <div class="btn-row">
+              <button class="btn" id="btn-lesson-hint" type="button">Show Hint</button>
+              <button class="btn" id="btn-lesson-reset" type="button">Reset Step</button>
+              <button class="btn btn-primary" id="btn-lesson-next" type="button" hidden>Next Step &rarr;</button>
+            </div>
+          </div>
+
+          <div class="card card-compact">
+            <h3 class="card-title" style="margin-bottom: 6px;">Key Takeaway</h3>
+            <p id="lesson-takeaway" style="margin: 0; font-size: 0.86rem; color: var(--text-secondary);"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PLAY VIEW ==================== -->
+    <section class="view-panel active" id="view-play" aria-labelledby="tab-play">
+      <div class="workspace-grid">
+        <div class="board-column">
+          <div class="hud-bar" id="game-hud">
+            <div class="player-chip" id="hud-black">
+              <span class="stone-dot stone-dot--black turn-ring"></span>
+              <div>
+                <div id="hud-black-name">You (Black)</div>
+                <small style="color: var(--text-muted);">Captures: <span id="hud-black-caps">0</span></small>
+              </div>
+            </div>
+            <div class="hud-center">
+              <div id="hud-turn-status">Black to play</div>
+              <small id="hud-komi-label" style="color: var(--text-muted);">9×9 • Komi 5.5</small>
+            </div>
+            <div class="player-chip player-chip--right" id="hud-white">
+              <div>
+                <div id="hud-white-name">AI (White)</div>
+                <small style="color: var(--text-muted);">Captures: <span id="hud-white-caps">0</span></small>
+              </div>
+              <span class="stone-dot stone-dot--white turn-ring"></span>
+            </div>
+          </div>
+
+          <div class="board-stage" id="game-board-host"></div>
+
+          <div class="banner banner-info" id="game-message-bar" role="status" aria-live="polite" style="width: 100%; max-width: 560px;">
+            Place your first stone near a corner on the 3rd or 4th line (like C3, G7, or D4).
+          </div>
+        </div>
+
+        <div class="side-column">
+          <!-- Pinned Focus Goals from Previous Game -->
+          <div class="card card-compact" id="pinned-goals-card" hidden>
+            <div class="card-header" style="margin-bottom: 8px;">
+              <h3 class="card-title">Focus Goals for This Game</h3>
+              <button class="btn btn-sm" id="btn-clear-goals" type="button">Dismiss</button>
+            </div>
+            <ul id="pinned-goals-list" style="margin: 0; padding-left: 18px; font-size: 0.85rem; color: var(--text-secondary); display: flex; flex-direction: column; gap: 6px;"></ul>
+          </div>
+
+          <!-- Dead-Stone Confirmation Card (shown at end of game) -->
+          <div class="card" id="scoring-card" hidden>
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Confirm Dead Stones &amp; Score</h2>
+                <p class="card-subtitle">Click any stone group on the board to toggle it Alive or Dead.</p>
+              </div>
+            </div>
+            <div class="banner banner-primary" id="live-score-preview" style="margin-bottom: 12px;"></div>
+            <div class="btn-row">
+              <button class="btn btn-good" id="btn-accept-score" type="button">Accept Score &amp; Open Strategy Coach</button>
+              <button class="btn" id="btn-resume-play" type="button">Resume Playing</button>
+            </div>
+          </div>
+
+          <!-- Active Game Controls -->
+          <div class="card card-compact">
+            <div class="card-header">
+              <h2 class="card-title">Game Controls</h2>
+              <span class="pill pill-neutral" id="move-counter-pill">Move 0</span>
+            </div>
+            <div class="btn-row" style="margin-bottom: 12px;">
+              <button class="btn btn-primary" id="btn-hint" type="button">Hint</button>
+              <button class="btn" id="btn-undo" type="button">Undo</button>
+              <button class="btn" id="btn-pass" type="button">Pass</button>
+              <button class="btn btn-danger-ghost" id="btn-resign" type="button">Resign &amp; Review</button>
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-label">
+                <span>Show Liberties &amp; Atari Alerts</span>
+                <small>Highlights groups down to 1–2 liberties and shows breathing spaces on hover</small>
+              </div>
+              <input class="switch-input" type="checkbox" id="toggle-aids" checked />
+            </div>
+            <div class="toggle-row">
+              <div class="toggle-label">
+                <span>Show Board Coordinates</span>
+                <small>Displays column letters (A–J/N) and row numbers</small>
+              </div>
+              <input class="switch-input" type="checkbox" id="toggle-coords" checked />
+            </div>
+          </div>
+
+          <!-- New Game Settings -->
+          <div class="card card-compact">
+            <div class="card-header">
+              <h2 class="card-title">Match Setup</h2>
+              <button class="btn btn-sm" id="btn-new-game" type="button">Start New Game</button>
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <label for="select-size">Board</label>
+                <select class="select-input" id="select-size">
+                  <option value="9" selected>9×9 (Learn)</option>
+                  <option value="13">13×13 (Club)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="select-difficulty">AI Level</label>
+                <select class="select-input" id="select-difficulty">
+                  <option value="novice" selected>Novice (25k)</option>
+                  <option value="beginner">Club (15k)</option>
+                  <option value="tactician">Tactician (10k)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="select-color">You Play</label>
+                <select class="select-input" id="select-color">
+                  <option value="1" selected>Black (1st)</option>
+                  <option value="-1">White (2nd)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Move History -->
+          <div class="card card-compact">
+            <div class="card-header" style="margin-bottom: 6px;">
+              <h3 class="card-title">Move Log</h3>
+              <button class="btn btn-sm" id="btn-open-learn-cta" type="button">New to Go? Try Lessons</button>
+            </div>
+            <div class="move-log" id="game-move-log">
+              <span style="font-size: 0.82rem; color: var(--text-muted);">No moves played yet.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== COACH VIEW ==================== -->
+    <section class="view-panel" id="view-coach" aria-labelledby="tab-coach">
+      <!-- Loading State -->
+      <div class="card analysis-progress" id="coach-loading" hidden>
+        <h2 style="margin: 0; font-family: var(--font-serif);">Analyzing Your Game Strategy...</h2>
+        <p id="coach-loading-detail" style="margin: 0; color: var(--text-secondary); font-size: 0.9rem;">
+          Evaluating positions, tactical turning points, and opening efficiency...
+        </p>
+        <div class="progress-track">
+          <div class="progress-fill" id="coach-progress-bar" style="width: 10%;"></div>
+        </div>
+      </div>
+
+      <!-- Empty State (no games finished yet) -->
+      <div class="card" id="coach-empty" style="text-align: center; padding: 48px 24px;">
+        <h2 style="margin: 0 0 8px; font-family: var(--font-serif);">Your Post-Game Strategy Coach</h2>
+        <p style="max-width: 520px; margin: 0 auto 20px; color: var(--text-secondary);">
+          Finish a game against the AI (by passing twice or clicking <strong>Resign &amp; Review</strong>) and I will analyze every move, highlight your biggest turning points, grade 5 core Go skills, and build a tailored plan for your next game.
+        </p>
+        <div class="btn-row" style="justify-content: center;">
+          <button class="btn btn-primary" id="btn-coach-go-play" type="button">Play a 9×9 Game</button>
+          <button class="btn" id="btn-coach-go-learn" type="button">Start Guided Lessons First</button>
+        </div>
+      </div>
+
+      <!-- Full Report -->
+      <div id="coach-report-root" hidden>
+        <div class="card coach-hero">
+          <div>
+            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <h2 class="coach-result-title" id="coach-result-title">Game Complete</h2>
+              <span class="pill pill-info" id="coach-meta-pill">9×9 • Novice</span>
+            </div>
+            <div class="score-breakdown" id="coach-score-breakdown"></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btn-rematch-goals" type="button">Play Rematch with Focus Goals</button>
+            <button class="btn" id="btn-toggle-territory" type="button">Toggle Final Territory</button>
+          </div>
+        </div>
+
+        <div class="workspace-grid">
+          <div class="board-column">
+            <div class="board-stage" id="coach-board-host"></div>
+
+            <div class="replay-controls">
+              <div class="btn-row">
+                <button class="btn btn-sm" id="btn-replay-start" type="button" title="First move">|&lt;</button>
+                <button class="btn btn-sm" id="btn-replay-prev" type="button" title="Previous move">&lt;</button>
+                <button class="btn btn-sm" id="btn-replay-next" type="button" title="Next move">&gt;</button>
+                <button class="btn btn-sm" id="btn-replay-end" type="button" title="Final position">&gt;|</button>
+              </div>
+              <span id="replay-move-label" style="font-size: 0.84rem; font-weight: 700;">Move 0 / 0</span>
+              <button class="btn btn-sm" id="btn-try-alt" type="button">Try Alternative</button>
+            </div>
+
+            <div class="banner banner-warn" id="coach-sandbox-banner" hidden style="width: 100%; max-width: 560px;">
+              <strong>Exploration Mode:</strong> Click any intersection to test a variation.
+              <button class="btn btn-sm" id="btn-exit-sandbox" type="button" style="margin-left: 8px;">Return to Game</button>
+            </div>
+
+            <div class="chart-wrap" style="max-width: 560px;">
+              <div class="chart-header">
+                <span>Advantage Curve (Black &uarr; / White &darr;)</span>
+                <span>Click chart to jump to any move</span>
+              </div>
+              <svg class="momentum-svg" id="coach-momentum-chart" viewBox="0 0 520 96" preserveAspectRatio="none" aria-label="Game advantage curve"></svg>
+            </div>
+          </div>
+
+          <div class="side-column">
+            <!-- Next Game Action Plan -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">How to Improve Next Game</h3>
+                  <p class="card-subtitle">Prioritized habits based on your actual moves</p>
+                </div>
+              </div>
+              <div id="coach-plan-list" style="display: flex; flex-direction: column; gap: 10px;"></div>
+            </div>
+
+            <!-- Key Turning Points -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Key Turning Points</h3>
+                  <p class="card-subtitle">Click a moment to compare your move (red) vs. recommended (green)</p>
+                </div>
+              </div>
+              <div class="turning-point-list" id="coach-turning-points"></div>
+            </div>
+
+            <!-- 5-Pillar Strategic Scorecard -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">5-Pillar Strategic Scorecard</h3>
+                  <p class="card-subtitle">Where your game was strongest and where points were left on the board</p>
+                </div>
+              </div>
+              <div class="pillar-list" id="coach-pillars"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Saved Game History -->
+      <div class="card" id="coach-history-card" style="margin-top: 24px;" hidden>
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">Recent Games &amp; Progress</h3>
+            <p class="card-subtitle">Saved locally in your browser so you can track improvement</p>
+          </div>
+          <button class="btn btn-sm btn-danger-ghost" id="btn-clear-history" type="button">Clear History</button>
+        </div>
+        <div class="history-list" id="coach-history-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Quick Rules Dialog -->
+  <dialog class="rules-dialog" id="rules-dialog">
+    <div class="dialog-inner">
+      <div class="card-header">
+        <h2 style="margin: 0;">Go Rules in 60 Seconds</h2>
+        <button class="btn btn-sm" id="btn-close-rules" type="button">Close</button>
+      </div>
+      <ol class="rules-list">
+        <li><strong>Goal:</strong> Surround more territory (empty intersections + your own living stones) than your opponent. Black plays first; White receives <strong>Komi</strong> (5.5 pts on 9×9, 6.5 pts on 13×13) to compensate for going second.</li>
+        <li><strong>Liberties &amp; Capturing:</strong> Every stone or orthogonally connected group breathes through adjacent empty intersections called <em>liberties</em>. When a group has 1 liberty left, it is in <strong>Atari</strong>. Fill its last liberty to capture and remove it!</li>
+        <li><strong>No Suicide:</strong> You may not place a stone with zero liberties <em>unless</em> that move immediately captures opposing stones.</li>
+        <li><strong>Ko Rule:</strong> You may not immediately recreate the exact previous board position in a back-and-forth single-stone recapture. Play one move elsewhere first.</li>
+        <li><strong>Two Eyes Live Forever:</strong> A group enclosing two separate empty intersections ("eyes") can never be captured, because the opponent cannot fill both at once.</li>
+        <li><strong>Ending the Game:</strong> When both players pass consecutively, mark any clearly dead groups and tally Chinese Area Score!</li>
+      </ol>
+    </div>
+  </dialog>
+
+  <!-- Scripts in dependency order (works over both file:// and http://) -->
+  <script src="js/namespace.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/engine/board.js"></script>
+  <script src="js/engine/heuristics.js"></script>
+  <script src="js/engine/scoring.js"></script>
+  <script src="js/engine/ai.js"></script>
+  <script src="js/engine/coach.js"></script>
+  <script src="js/lessons/lessons.js"></script>
+  <script src="js/ui/board-view.js"></script>
+  <script src="js/ui/lesson-view.js"></script>
+  <script src="js/ui/game-view.js"></script>
+  <script src="js/ui/coach-view.js"></script>
+  <script src="js/ui/app.js"></script>
+</body>
+</html>
