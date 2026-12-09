@@ -9,7 +9,10 @@
       this.lessons = GoDojo.Lessons;
       this.currentLessonIdx = 0;
       this.currentStepIdx = 0;
+      this.currentTurnIdx = 0;
       this.stepSolved = false;
+      this.autoReplying = false;
+      this.replyTimer = null;
       this.showHint = false;
       this.board = null;
 
@@ -70,6 +73,14 @@
       this.listEl.innerHTML = '';
       for (let i = 0; i < this.lessons.length; i++) {
         const l = this.lessons[i];
+        if (i === 0 || i === 6) {
+          const heading = document.createElement('div');
+          heading.style.cssText =
+            'font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);padding:' +
+            (i === 0 ? '2px 4px 4px;' : '10px 4px 4px;');
+          heading.textContent = i === 0 ? 'Fundamentals' : 'Tactical Puzzles';
+          this.listEl.appendChild(heading);
+        }
         const isDone = completed.includes(l.id);
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -90,9 +101,15 @@
     }
 
     loadStep(lessonIdx, stepIdx) {
+      if (this.replyTimer) {
+        clearTimeout(this.replyTimer);
+        this.replyTimer = null;
+      }
       this.currentLessonIdx = lessonIdx;
       this.currentStepIdx = stepIdx;
+      this.currentTurnIdx = 0;
       this.stepSolved = false;
+      this.autoReplying = false;
       this.showHint = false;
 
       const lesson = this.lessons[lessonIdx];
@@ -122,20 +139,28 @@
       this.renderBoard();
     }
 
+    getActiveTurn(step) {
+      if (step.turns && step.turns.length > 0) {
+        return step.turns[Math.min(this.currentTurnIdx, step.turns.length - 1)];
+      }
+      return step;
+    }
+
     renderBoard() {
       const lesson = this.lessons[this.currentLessonIdx];
       const step = lesson.steps[this.currentStepIdx];
+      const activeTurn = this.getActiveTurn(step);
       const state = GoDojo.Storage.load();
       let targetIndices = [];
-      if (this.showHint && !this.stepSolved && step.hintCoords) {
+      if (this.showHint && !this.stepSolved && !this.autoReplying && activeTurn.hintCoords) {
         const self = this;
-        targetIndices = step.hintCoords.map(function (c) {
+        targetIndices = activeTurn.hintCoords.map(function (c) {
           return self.board.fromCoord(c);
         });
       }
 
       this.boardView.render(this.board, {
-        interactive: !this.stepSolved,
+        interactive: !this.stepSolved && !this.autoReplying,
         showAids: true,
         showCoords: state.showCoords !== false,
         targetIndices: targetIndices
@@ -143,9 +168,10 @@
     }
 
     handleBoardClick(idx) {
-      if (this.stepSolved) return;
+      if (this.stepSolved || this.autoReplying) return;
       const lesson = this.lessons[this.currentLessonIdx];
       const step = lesson.steps[this.currentStepIdx];
+      const activeTurn = this.getActiveTurn(step);
 
       const before = this.board.clone();
       const check = this.board.checkMove(idx, this.board.turn);
@@ -162,12 +188,37 @@
       }
 
       const playRes = this.board.play(idx);
-      const verdict = step.validate(before, idx, this.board, playRes);
+      const verdict = activeTurn.validate(before, idx, this.board, playRes);
 
       if (verdict.ok) {
-        this.stepSolved = true;
         if (playRes.captured.length > 0) GoDojo.Audio.playCapture();
         else GoDojo.Audio.playStone();
+
+        const hasMoreTurns = step.turns && this.currentTurnIdx < step.turns.length - 1;
+        if (hasMoreTurns) {
+          this.showHint = false;
+          this.showFeedback(true, verdict.message);
+          this.autoReplying = true;
+          this.renderBoard();
+
+          const self = this;
+          const replyCoord = activeTurn.autoReply;
+          this.replyTimer = setTimeout(function () {
+            self.replyTimer = null;
+            if (replyCoord) {
+              const rIdx = self.board.fromCoord(replyCoord);
+              const rRes = self.board.play(rIdx);
+              if (rRes.captured.length > 0) GoDojo.Audio.playCapture();
+              else GoDojo.Audio.playStone(-25);
+            }
+            self.currentTurnIdx += 1;
+            self.autoReplying = false;
+            self.renderBoard();
+          }, 420);
+          return;
+        }
+
+        this.stepSolved = true;
         setTimeout(function () {
           GoDojo.Audio.playSuccess();
         }, 90);

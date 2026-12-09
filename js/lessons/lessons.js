@@ -429,6 +429,538 @@
           }
         }
       ]
+    },
+
+    {
+      id: 'ladders',
+      number: 7,
+      title: 'Tactics: The Ladder (Shicho)',
+      subtitle: 'Chasing stones in a zig-zag into the edge',
+      duration: '~3 min',
+      takeaway:
+        'A ladder traps a stone by alternating Ataris toward the edge of the board. Always scan the diagonal path first — a single enemy "ladder breaker" ruins the whole chase!',
+      steps: [
+        {
+          title: 'Chase White Into the Corner',
+          size: 9,
+          setup: {
+            black: ['F7', 'G6', 'H6'],
+            white: ['G7'],
+            turn: BLACK
+          },
+          body:
+            'White\'s stone at G7 has only 2 liberties (G8 and H7). Start a Ladder (Shicho) by driving White sideways toward the right edge, then zig-zag every turn until White runs out of room!',
+          goal: 'Put White in Atari from above at G8 to start the ladder, then follow White into the corner and capture!',
+          turns: [
+            {
+              hintCoords: ['G8'],
+              autoReply: 'H7',
+              validate: function (boardBefore, idx) {
+                const coord = boardBefore.toCoord(idx);
+                if (coord === 'G8') {
+                  return {
+                    ok: true,
+                    message: 'Nice start! White tries to run out at H7 — now block the right edge with another Atari!'
+                  };
+                }
+                if (coord === 'H7') {
+                  return {
+                    ok: false,
+                    message: 'Atari from H7 lets White push upward to G8 with 3 open liberties! Start from above at G8 to drive White toward the edge.'
+                  };
+                }
+                return {
+                  ok: false,
+                  message: 'Put White\'s stone at G7 in Atari from above (G8) to force it toward the right edge.'
+                };
+              }
+            },
+            {
+              hintCoords: ['J7'],
+              autoReply: 'H8',
+              validate: function (boardBefore, idx) {
+                const coord = boardBefore.toCoord(idx);
+                if (coord === 'J7') {
+                  return {
+                    ok: true,
+                    message: 'Great zig-zag! Blocking at J7 forced White up to H8. One more Atari pushes White straight into the corner!'
+                  };
+                }
+                return {
+                  ok: false,
+                  message: 'Block White\'s escape along the right edge by playing J7!'
+                };
+              }
+            },
+            {
+              hintCoords: ['H9'],
+              autoReply: 'J8',
+              validate: function (boardBefore, idx) {
+                const coord = boardBefore.toCoord(idx);
+                if (coord === 'H9') {
+                  return {
+                    ok: true,
+                    message: 'Cornered! White tried J8 and ran straight into the corner wall with only 1 liberty left. Finish the capture!'
+                  };
+                }
+                return {
+                  ok: false,
+                  message: 'Keep White away from the top side by playing H9 — that drives White straight into the dead-end corner!'
+                };
+              }
+            },
+            {
+              hintCoords: ['J9'],
+              validate: function (boardBefore, idx, boardAfter, playRes) {
+                if (boardBefore.toCoord(idx) === 'J9' && playRes.captured.length === 4) {
+                  return {
+                    ok: true,
+                    message: 'Textbook Ladder! You chased White all the way into the corner and captured all 4 stones.'
+                  };
+                }
+                return {
+                  ok: false,
+                  message: 'White\'s 4-stone chain has only 1 liberty left in the corner at J9 — capture it!'
+                };
+              }
+            }
+          ]
+        },
+        {
+          title: 'Beware the Ladder Breaker!',
+          size: 9,
+          setup: {
+            black: ['D5', 'E4', 'F4', 'D6', 'E7'],
+            white: ['E5', 'G7'],
+            turn: BLACK
+          },
+          body:
+            'Look at the diagonal ahead of White E5: there is a White "ladder breaker" waiting at G7! If you play E6 to start a ladder toward the right, White will connect to G7 and escape. Drive White toward YOUR strength instead!',
+          goal: 'Choose the winning Atari direction that pushes White E5 into your own stones (D6 & E7), then finish the capture.',
+          turns: [
+            {
+              hintCoords: ['F5'],
+              autoReply: 'E6',
+              validate: function (boardBefore, idx) {
+                const coord = boardBefore.toCoord(idx);
+                if (coord === 'F5') {
+                  return {
+                    ok: true,
+                    message: 'Smart reading! Playing F5 pushed White straight into your D6–E7 wall — now White only has 1 liberty left!'
+                  };
+                }
+                if (coord === 'E6') {
+                  return {
+                    ok: false,
+                    message: 'Trap! If you play E6, White runs to F5 and ladders right into the friendly White stone at G7. Try driving White from F5 instead!'
+                  };
+                }
+                return {
+                  ok: false,
+                  message: 'White E5 has two liberties (E6 and F5). Which side pushes White into your own wall instead of toward G7?'
+                };
+              }
+            },
+            {
+              hintCoords: ['F6'],
+              validate: function (boardBefore, idx, boardAfter, playRes) {
+                if (boardBefore.toCoord(idx) === 'F6' && playRes.captured.length === 2) {
+                  return {
+                    ok: true,
+                    message: 'Clean capture! Always read the diagonal before starting a ladder — pushing enemies into your own wall works every time.'
+                  };
+                }
+                return {
+                  ok: false,
+                  message: 'White\'s pair (E5–E6) is in Atari at F6 — finish the capture!'
+                };
+              }
+            }
+          ]
+        }
+      ]
+    },
+
+    {
+      id: 'snapback',
+      number: 8,
+      title: 'Tactics: Snapback (Uttegaeshi)',
+      subtitle: 'Sacrifice one stone to immediately capture a whole group',
+      duration: '~3 min',
+      takeaway:
+        'In a Snapback, you offer a single stone so the opponent\'s capturing group drops to 1 liberty. Because more than 1 stone is recaptured, the Ko rule does NOT apply!',
+      steps: [
+        {
+          title: 'The Classic Center Snapback',
+          size: 9,
+          setup: {
+            black: ['C7', 'D7', 'E7', 'B6', 'B5', 'F6', 'F5', 'E4', 'C4'],
+            white: ['C6', 'D6', 'E6', 'C5', 'D4', 'D3', 'C3', 'E3'],
+            turn: BLACK
+          },
+          body:
+            'White\'s 4-stone group (C6–D6–E6–C5) has 2 liberties (D5 and E5). If you play E5 directly, White connects at D5 to D4 and escapes! Instead, sacrifice a stone at the cutting point to trigger a Snapback.',
+          goal: 'Play the bold throw-in sacrifice at D5 — let White capture it, then immediately snap back at D5!',
+          turns: [
+            {
+              hintCoords: ['D5'],
+              autoReply: 'E5',
+              validate: function (boardBefore, idx) {
+                const coord = boardBefore.toCoord(idx);
+                if (coord === 'D5') {
+                  return {
+                    ok: true,
+                    message: 'Brilliant throw-in! White captured your stone at E5, but now White\'s entire 5-stone group has ONLY 1 liberty at D5 — snap back!'
+                  };
+                }
+                if (coord === 'E5') {
+                  return {
+                    ok: false,
+                    message: 'If you play E5 first, White connects at D5 down to D4 and escapes! Cut the connection with a sacrifice at D5 instead.'
+                  };
+                }
+                return {
+                  ok: false,
+                  message: 'Look at the connection between White\'s top 4 stones and D4 below — throw a stone in at D5!'
+                };
+              }
+            },
+            {
+              hintCoords: ['D5'],
+              validate: function (boardBefore, idx, boardAfter, playRes) {
+                if (boardBefore.toCoord(idx) === 'D5' && playRes.captured.length === 5) {
+                  return {
+                    ok: true,
+                    message: 'SNAPBACK! You sacrificed 1 stone to capture 5 White stones — and because 5 stones are captured, Ko does not stop you!'
+                  };
+                }
+                return {
+                  ok: false,
+                  message: 'Notice there is NO Ko marker on D5! Play D5 immediately to capture all 5 White stones.'
+                };
+              }
+            }
+          ]
+        },
+        {
+          title: 'Side-Wall Snapback',
+          size: 9,
+          setup: {
+            black: ['G7', 'H7', 'J6', 'J5', 'J4', 'H3', 'G3', 'F4', 'F6'],
+            white: ['G6', 'H6', 'H5', 'H4', 'F5', 'E5', 'E6', 'E4'],
+            turn: BLACK
+          },
+          body:
+            'Same tactical motif rotated onto the right side! White\'s 4-stone wall (G6–H6–H5–H4) is trying to connect back to F5 on the left.',
+          goal: 'Cut White\'s connection with a Snapback throw-in, let White capture, then sweep all 5 stones!',
+          turns: [
+            {
+              hintCoords: ['G5'],
+              autoReply: 'G4',
+              validate: function (boardBefore, idx) {
+                const coord = boardBefore.toCoord(idx);
+                if (coord === 'G5') {
+                  return {
+                    ok: true,
+                    message: 'White took the bait at G4! Now all 5 White stones share a single liberty at G5 — snap back!'
+                  };
+                }
+                if (coord === 'G4') {
+                  return {
+                    ok: false,
+                    message: 'Playing G4 lets White connect at G5 to F5 and escape safely. Throw in at G5 first!'
+                  };
+                }
+                return {
+                  ok: false,
+                  message: 'Find the single intersection separating White\'s right-side group from F5 — that\'s G5!'
+                };
+              }
+            },
+            {
+              hintCoords: ['G5'],
+              validate: function (boardBefore, idx, boardAfter, playRes) {
+                if (boardBefore.toCoord(idx) === 'G5' && playRes.captured.length === 5) {
+                  return {
+                    ok: true,
+                    message: 'Clean Snapback! Spotting throw-ins like this turns lost fights into huge captures.'
+                  };
+                }
+                return {
+                  ok: false,
+                  message: 'Play right back into G5 to capture all 5 White stones!'
+                };
+              }
+            }
+          ]
+        }
+      ]
+    },
+
+    {
+      id: 'net',
+      number: 9,
+      title: 'Tactics: The Net (Geta)',
+      subtitle: 'Trapping stones loosely without even touching them',
+      duration: '~3 min',
+      takeaway:
+        'A Net (Geta) surrounds an enemy stone diagonally from a step away. Even when direct Atari fails, a loose Net blocks every escape route at once.',
+      steps: [
+        {
+          title: 'Cast a Center Net (Geta)',
+          size: 9,
+          setup: {
+            black: ['D5', 'E6', 'D4', 'F6'],
+            white: ['E5'],
+            turn: BLACK
+          },
+          body:
+            'White\'s stone at E5 has 2 liberties (E4 and F5). Try reading both direct Ataris: if you play F5, White runs out at E4; if you play E4, White runs out at F5! Instead, cast a loose Net diagonally across from E5.',
+          goal: 'Play the loose Net at F4 without touching E5, then seal whichever side White tries to escape through!',
+          turns: [
+            {
+              hintCoords: ['F4'],
+              autoReply: 'E4',
+              validate: function (boardBefore, idx) {
+                const coord = boardBefore.toCoord(idx);
+                if (coord === 'F4') {
+                  return {
+                    ok: true,
+                    message: 'Beautiful Net! White tries to break out downward at E4 — seal the bottom escape at E3!'
+                  };
+                }
+                if (coord === 'E4' || coord === 'F5') {
+                  return {
+                    ok: false,
+                    message: 'Direct Atari at ' + coord + ' lets White run out the other side into open space! Instead, step back diagonally to F4 to cover BOTH exits.'
+                  };
+                }
+                return {
+                  ok: false,
+                  message: 'Look diagonally across from White E5 — playing F4 completes a loose diamond net around it!'
+                };
+              }
+            },
+            {
+              hintCoords: ['E3'],
+              autoReply: 'F5',
+              validate: function (boardBefore, idx) {
+                const coord = boardBefore.toCoord(idx);
+                if (coord === 'E3') {
+                  return {
+                    ok: true,
+                    message: 'Blocked! White desperately tried the other exit at F5, leaving the whole group with 1 liberty at G5!'
+                  };
+                }
+                return {
+                  ok: false,
+                  message: 'Block White\'s downward escape directly below E4 by playing E3!'
+                };
+              }
+            },
+            {
+              hintCoords: ['G5'],
+              validate: function (boardBefore, idx, boardAfter, playRes) {
+                if (boardBefore.toCoord(idx) === 'G5' && playRes.captured.length === 3) {
+                  return {
+                    ok: true,
+                    message: 'Caught in the Net! Not touching the enemy stone on Move 1 was the secret to trapping all 3 stones.'
+                  };
+                }
+                return {
+                  ok: false,
+                  message: 'Finish the capture by taking White\'s last liberty at G5!'
+                };
+              }
+            }
+          ]
+        },
+        {
+          title: 'Trap an Invader on the Side',
+          size: 9,
+          setup: {
+            black: ['C6', 'D5', 'B6', 'D4'],
+            white: ['C5'],
+            turn: BLACK
+          },
+          body:
+            'White invaded your left side at C5. Direct Atari at B5 or C4 lets White slip away along the 2nd or 3rd line. Use the Net technique to catch C5 cleanly!',
+          goal: 'Cast the loose Net diagonally across from C5, then block both escape attempts to capture.',
+          turns: [
+            {
+              hintCoords: ['B4'],
+              autoReply: 'C4',
+              validate: function (boardBefore, idx) {
+                const coord = boardBefore.toCoord(idx);
+                if (coord === 'B4') {
+                  return {
+                    ok: true,
+                    message: 'Spot on! White tries to squeeze out downward at C4 — block directly below at C3!'
+                  };
+                }
+                if (coord === 'B5' || coord === 'C4') {
+                  return {
+                    ok: false,
+                    message: 'Direct Atari at ' + coord + ' lets White escape out the opposite side! Cast a loose diagonal Net at B4 instead.'
+                  };
+                }
+                return {
+                  ok: false,
+                  message: 'Find the diagonal point across from White C5 that closes the box — that\'s B4!'
+                };
+              }
+            },
+            {
+              hintCoords: ['C3'],
+              autoReply: 'B5',
+              validate: function (boardBefore, idx) {
+                const coord = boardBefore.toCoord(idx);
+                if (coord === 'C3') {
+                  return {
+                    ok: true,
+                    message: 'Sealed! White tried B5 toward the edge, putting all 3 stones in Atari at A5.'
+                  };
+                }
+                return {
+                  ok: false,
+                  message: 'Stop White from running down the 3rd line by blocking at C3!'
+                };
+              }
+            },
+            {
+              hintCoords: ['A5'],
+              validate: function (boardBefore, idx, boardAfter, playRes) {
+                if (boardBefore.toCoord(idx) === 'A5' && playRes.captured.length === 3) {
+                  return {
+                    ok: true,
+                    message: 'Invader captured! Nets are often even better than Ladders because no distant ladder breaker can ruin them.'
+                  };
+                }
+                return {
+                  ok: false,
+                  message: 'Take White\'s last liberty on the edge at A5 to capture all 3 stones!'
+                };
+              }
+            }
+          ]
+        }
+      ]
+    },
+
+    {
+      id: 'double-atari',
+      number: 10,
+      title: 'Tactics: Double Atari & Squeeze',
+      subtitle: 'Threatening two groups at once & exploiting crowded liberties',
+      duration: '~3 min',
+      takeaway:
+        'A Double Atari forces the opponent to lose one of two groups. And when an enemy group is choked by Shortage of Liberties (Damezumari), connecting can become illegal suicide!',
+      steps: [
+        {
+          title: 'Fork Two Stones (Double Atari)',
+          size: 9,
+          setup: {
+            black: ['D6', 'C5', 'E7'],
+            white: ['D5', 'E6'],
+            turn: BLACK
+          },
+          body:
+            'White\'s two stones (D5 and E6) are diagonal — NOT connected! Each has only 2 liberties, and they SHARE one vital liberty at E5. If you play D4 or F6, White connects at E5 and escapes.',
+          goal: 'Play the Double Atari at E5 to attack both White stones at once, then capture whichever one White cannot save!',
+          turns: [
+            {
+              hintCoords: ['E5'],
+              autoReply: 'F6',
+              validate: function (boardBefore, idx) {
+                const coord = boardBefore.toCoord(idx);
+                if (coord === 'E5') {
+                  return {
+                    ok: true,
+                    message: 'Double Atari! White saved E6 by extending to F6, leaving D5 helpless in Atari at D4 — capture it!'
+                  };
+                }
+                if (coord === 'D4' || coord === 'F6') {
+                  return {
+                    ok: false,
+                    message: 'Attacking just one stone lets White connect cleanly at E5! Wedge between both stones at E5 for a Double Atari.'
+                  };
+                }
+                return {
+                  ok: false,
+                  message: 'Find the single intersection touching BOTH White D5 and White E6 — that\'s E5!'
+                };
+              }
+            },
+            {
+              hintCoords: ['D4'],
+              validate: function (boardBefore, idx, boardAfter, playRes) {
+                if (boardBefore.toCoord(idx) === 'D4' && playRes.captured.length === 1) {
+                  return {
+                    ok: true,
+                    message: 'Captured! Double Atari is one of the most decisive forks in Go — always watch for shared liberties between diagonal stones.'
+                  };
+                }
+                return {
+                  ok: false,
+                  message: 'White\'s stone at D5 is in Atari with only 1 liberty left at D4 — capture it!'
+                };
+              }
+            }
+          ]
+        },
+        {
+          title: 'Shortage of Liberties (Damezumari)',
+          size: 9,
+          setup: {
+            black: ['C7', 'D7', 'E7', 'B6', 'B5', 'C4', 'D4', 'D5', 'F6', 'F5', 'F4'],
+            white: ['C6', 'D6', 'E6', 'E5', 'D3', 'E3', 'F3'],
+            turn: BLACK
+          },
+          body:
+            'White\'s 4 stones (C6–D6–E6–E5) have 2 liberties: C5 and E4. White\'s wall below (D3–E3–F3) wants to rescue them through E4! Notice that if you cut at E4, White CANNOT even play C5 because C5 would have 0 liberties (suicide)!',
+          goal: 'Cut off the rescue at E4 to choke White\'s liberties, then capture the helpless 4-stone group at C5!',
+          turns: [
+            {
+              hintCoords: ['E4'],
+              autoReply: 'G3',
+              validate: function (boardBefore, idx) {
+                const coord = boardBefore.toCoord(idx);
+                if (coord === 'E4') {
+                  return {
+                    ok: true,
+                    message: 'Choked! White cannot legally play C5 (it\'s suicide!) and had to play elsewhere (G3). Now capture all 4 stones at C5!'
+                  };
+                }
+                if (coord === 'C5') {
+                  return {
+                    ok: false,
+                    message: 'If you play C5 first, White connects at E4 down to E3 and escapes! Cut at E4 first so C5 becomes illegal suicide for White.'
+                  };
+                }
+                return {
+                  ok: false,
+                  message: 'Cut White off from E3 by playing at E4 — then White will have no legal way to extend at C5!'
+                };
+              }
+            },
+            {
+              hintCoords: ['C5'],
+              validate: function (boardBefore, idx, boardAfter, playRes) {
+                if (boardBefore.toCoord(idx) === 'C5' && playRes.captured.length === 4) {
+                  return {
+                    ok: true,
+                    message: 'Masterful! You used Shortage of Liberties (Damezumari) to leave White completely unable to defend.'
+                  };
+                }
+                return {
+                  ok: false,
+                  message: 'Finish the capture by taking White\'s last liberty at C5!'
+                };
+              }
+            }
+          ]
+        }
+      ]
     }
   ];
 

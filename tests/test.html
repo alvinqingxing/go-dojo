@@ -311,23 +311,52 @@
         });
       });
 
-      // 6. Guided Lessons Integrity
-      suite('6. Guided Mini-Lessons Data Integrity', function (test) {
-        test('All 6 lessons and steps validate cleanly with their primary hint move', function () {
-          assertEq(GoDojo.Lessons.length, 6, 'Should have 6 lessons');
+      // 6. Guided Lessons & Tactical Puzzles Integrity
+      suite('6. Guided Lessons & Tactical Puzzles Integrity', function (test) {
+        test('All 10 lessons (20 drills, including multi-turn ladders, snapbacks, nets & double atari) validate cleanly', function () {
+          assertEq(GoDojo.Lessons.length, 10, 'Should have 10 lessons (6 fundamentals + 4 tactical puzzle modules)');
           GoDojo.Lessons.forEach(function (lesson) {
             assert(lesson.steps.length >= 2, lesson.id + ' should have >= 2 steps');
             lesson.steps.forEach(function (step) {
               const b = GoBoard.fromSetup(step.size || 9, step.setup);
-              const before = b.clone();
-              const targetIdx = b.fromCoord(step.hintCoords[0]);
-              assert(b.isLegalMove(targetIdx, b.turn), lesson.id + ' / ' + step.title + ' hint move must be legal');
-              const playRes = b.play(targetIdx);
-              assert(playRes.ok, 'Playing hint move must succeed');
-              const verdict = step.validate(before, targetIdx, b, playRes);
-              assert(verdict.ok, lesson.id + ' / ' + step.title + ' hint move must pass validation: ' + verdict.message);
+              const turns = step.turns && step.turns.length > 0 ? step.turns : [step];
+              turns.forEach(function (turn, tIdx) {
+                const before = b.clone();
+                const targetIdx = b.fromCoord(turn.hintCoords[0]);
+                assert(
+                  b.isLegalMove(targetIdx, b.turn),
+                  lesson.id + ' / ' + step.title + ' turn ' + (tIdx + 1) + ' hint ' + turn.hintCoords[0] + ' must be legal'
+                );
+                const playRes = b.play(targetIdx);
+                assert(playRes.ok, 'Playing hint move must succeed');
+                const verdict = turn.validate(before, targetIdx, b, playRes);
+                assert(
+                  verdict.ok,
+                  lesson.id + ' / ' + step.title + ' turn ' + (tIdx + 1) + ' failed validation: ' + verdict.message
+                );
+                if (turn.autoReply) {
+                  const rIdx = b.fromCoord(turn.autoReply);
+                  assert(
+                    b.isLegalMove(rIdx, b.turn),
+                    lesson.id + ' / ' + step.title + ' autoReply ' + turn.autoReply + ' must be legal'
+                  );
+                  const rRes = b.play(rIdx);
+                  assert(rRes.ok, 'AutoReply must succeed');
+                }
+              });
             });
           });
+        });
+
+        test('Snapback drill confirms Ko does NOT block multi-stone recapture', function () {
+          const snapback = GoDojo.Lessons.find(function (l) { return l.id === 'snapback'; });
+          const step = snapback.steps[0];
+          const b = GoBoard.fromSetup(9, step.setup);
+          b.play(b.fromCoord('D5')); // throw-in
+          b.play(b.fromCoord('E5')); // White captures 1 stone with 5-stone group
+          assertEq(b.koPoint, -1, 'Ko must NOT trigger when capturing group has >1 stone');
+          const snap = b.play(b.fromCoord('D5'));
+          assert(snap.ok && snap.captured.length === 5, 'Snapback should capture all 5 White stones');
         });
       });
 

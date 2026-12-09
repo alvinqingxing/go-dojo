@@ -10,14 +10,22 @@ No build tools, Node.js, Python, or API keys are required.
 
 ## Features
 
-### 1. Guided Mini-Lessons (`Learn`)
-Six hands-on interactive lessons (two drills each) directly on the board with instant feedback, optional hints, and saved progress:
+### 1. Guided Lessons & Tactical Puzzles (`Learn`)
+Ten hands-on interactive modules (20 drills total) directly on the board with instant feedback, dynamic opponent replies, optional hints, and saved progress:
+
+**Fundamentals**
 1. **Liberties & Connections** — Orthogonal breathing room and stopping cuts
 2. **Atari & Capturing** — Taking the last liberty of single stones and groups
 3. **Escape & Counter-Capture** — Extending out of Atari and rescuing groups via counter-capture
 4. **Two Eyes & Living Groups** — Building uncapturable two-eye shapes
 5. **Suicide & the Ko Rule** — Understanding capture overrides and single-stone Ko fights
 6. **Opening & Territory (9×9)** — 3rd/4th-line corners-sides-center openings and sealing borders
+
+**Tactical Puzzles (Multi-Turn Interactive Drills)**
+7. **Tactics: The Ladder (Shicho)** — Chasing stones in a zig-zag into the corner and spotting ladder breakers
+8. **Tactics: Snapback (Uttegaeshi)** — Sacrificing a throw-in stone to sweep a 5-stone group
+9. **Tactics: The Net (Geta)** — Trapping enemy stones loosely from a distance without direct contact
+10. **Tactics: Double Atari & Squeeze** — Forking two groups at once and exploiting Shortage of Liberties (*Damezumari*)
 
 ### 2. Play vs. Local AI (`Play vs AI`)
 - **Board Sizes**: `9×9` (default for learning, Komi `5.5`) and `13×13` (club progression, Komi `6.5`)
@@ -57,7 +65,7 @@ Then open `http://localhost:8080` in your browser.
 
 ## Running Automated Tests
 
-Open [`tests/test.html`](tests/test.html) directly in your browser (or visit `http://localhost:8080/tests/test.html` while running `serve.ps1`) to run the 16 automated unit and integration tests covering:
+Open [`tests/test.html`](tests/test.html) directly in your browser (or visit `http://localhost:8080/tests/test.html` while running `serve.ps1`) to run the 17 automated unit and integration tests covering:
 - Go rules (liberties, captures, suicide, Ko, Undo, consecutive passes, 9×9 & 13×13 coordinates)
 - Chinese Area Scoring & dead-stone removal
 - Tactical & shape heuristics (true eyes, self-atari, empty triangles)
@@ -87,7 +95,7 @@ go-tutorial/
 │   │   ├── ai.js            # Time-sliced UCT MCTS AI (3 tiers) & Hint generator
 │   │   └── coach.js         # Post-game analyzer, scorecard, turning points & action plan
 │   ├── lessons/
-│   │   └── lessons.js       # 6 interactive guided mini-lessons (12 drills)
+│   │   └── lessons.js       # 6 fundamental lessons + 4 multi-turn tactical puzzle modules (20 drills)
 │   └── ui/
 │       ├── board-view.js    # Reusable interactive SVG Go board renderer
 │       ├── lesson-view.js   # Guided lessons UI controller
