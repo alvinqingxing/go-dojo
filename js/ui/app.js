@@ -9,10 +9,15 @@
     // Apply saved theme & audio settings
     const btnTheme = document.getElementById('btn-theme');
     const btnSound = document.getElementById('btn-sound');
+    const btnInstall = document.getElementById('btn-install');
+    const metaThemeColor = document.getElementById('meta-theme-color');
 
     function applyTheme(theme) {
       document.documentElement.setAttribute('data-theme', theme);
       btnTheme.textContent = theme === 'dark' ? 'Light' : 'Dark';
+      if (metaThemeColor) {
+        metaThemeColor.setAttribute('content', theme === 'dark' ? '#1d1c1a' : '#fbf8f3');
+      }
       GoDojo.Storage.save({ theme: theme });
     }
 
@@ -57,8 +62,11 @@
       coach: document.getElementById('view-coach')
     };
     const coachBadge = document.getElementById('nav-coach-badge');
+    let currentView = 'play';
 
-    function switchView(viewName) {
+    function switchView(viewName, skipHistory) {
+      if (!panels[viewName]) viewName = 'play';
+      currentView = viewName;
       for (let i = 0; i < tabs.length; i++) {
         const active = tabs[i].getAttribute('data-view') === viewName;
         tabs[i].setAttribute('aria-selected', String(active));
@@ -69,6 +77,61 @@
       if (viewName === 'coach') {
         coachBadge.hidden = true;
       }
+      if (!skipHistory && window.history && window.history.pushState) {
+        const targetHash = '#' + viewName;
+        if (window.location.hash !== targetHash) {
+          try {
+            window.history.pushState({ view: viewName }, '', targetHash);
+          } catch (_) {}
+        }
+      }
+    }
+
+    // Support PWA shortcuts (#learn / #play) and Android Back button navigation
+    window.addEventListener('popstate', function () {
+      if (rulesDialog.open && rulesDialog.close) {
+        rulesDialog.close();
+        return;
+      }
+      const hashView = (window.location.hash || '').replace('#', '');
+      if (panels[hashView] && hashView !== currentView) {
+        switchView(hashView, true);
+      }
+    });
+
+    const initialHash = (window.location.hash || '').replace('#', '');
+    if (panels[initialHash]) {
+      switchView(initialHash, true);
+    }
+
+    // PWA: Install App prompt & Service Worker registration (http/https only)
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', function (ev) {
+      ev.preventDefault();
+      deferredInstallPrompt = ev;
+      if (btnInstall) btnInstall.hidden = false;
+    });
+
+    if (btnInstall) {
+      btnInstall.addEventListener('click', function () {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        deferredInstallPrompt.userChoice.then(function () {
+          deferredInstallPrompt = null;
+          btnInstall.hidden = true;
+        });
+      });
+    }
+
+    window.addEventListener('appinstalled', function () {
+      deferredInstallPrompt = null;
+      if (btnInstall) btnInstall.hidden = true;
+    });
+
+    if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.protocol === 'http:')) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
     }
 
     for (let i = 0; i < tabs.length; i++) {

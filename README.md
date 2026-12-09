@@ -49,8 +49,8 @@ After every completed or resigned game, the local coach analyzes the full game a
 
 ## Getting Started
 
-### Option 1: Play Online
-Visit **https://go-dojo.org/** in any modern browser.
+### Option 1: Play Online or Install as an Offline App (PWA)
+Visit **https://go-dojo.org/** in any modern browser. On Android (Chrome/Brave/Edge) or iOS (Safari → Share → **Add to Home Screen**), you can install Go Dojo directly to your home screen for full-screen, 100% offline play.
 
 ### Option 2: Run Locally (Zero Setup)
 Double-click [`index.html`](index.html) or open it in any modern browser. All scripts, styles, SVG graphics, and synthesized Web Audio stone sounds run locally without a server.
@@ -79,8 +79,11 @@ Open [`tests/test.html`](tests/test.html) directly in your browser (or visit `ht
 
 ```text
 go-tutorial/
-├── index.html               # App shell (Learn, Play vs AI, Strategy Coach, Rules dialog)
+├── index.html               # App shell (Learn, Play vs AI, Strategy Coach, Rules dialog, PWA tags)
+├── manifest.webmanifest     # PWA Web App Manifest (standalone display, icons, shortcuts)
+├── sw.js                    # Offline-capable Service Worker (network-first with cache fallback)
 ├── serve.ps1                # Zero-dependency PowerShell static HTTP server
+├── assets/                  # PWA icons (192, 512, maskable, Apple touch) & Open Graph preview card
 ├── css/
 │   ├── tokens.css           # Kaya wood & Washi light/dark theme tokens
 │   ├── layout.css           # Responsive app shell, cards, HUD, charts, modals
