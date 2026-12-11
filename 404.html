@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>404 · Page Not Found — Go Dojo</title>
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#fbf8f3" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#1d1c1a" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23e5c075'/%3E%3Cstop offset='100%25' stop-color='%23c1913e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='1' y='1' width='30' height='30' rx='7' fill='url(%23g)' stroke='%238c5e27' stroke-width='1.5'/%3E%3Cline x1='10' y1='5' x2='10' y2='27' stroke='%233b2a14' stroke-width='1.3'/%3E%3Cline x1='22' y1='5' x2='22' y2='27' stroke='%233b2a14' stroke-width='1.3'/%3E%3Cline x1='5' y1='10' x2='27' y2='10' stroke='%233b2a14' stroke-width='1.3'/%3E%3Cline x1='5' y1='22' x2='27' y2='22' stroke='%233b2a14' stroke-width='1.3'/%3E%3Ccircle cx='11.2' cy='11.2' r='5.4' fill='%2318181b'/%3E%3Ccircle cx='20.8' cy='20.8' r='5.4' fill='%23fafaf9' stroke='%2357534e' stroke-width='0.9'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg-app: #f4efe6;
+      --bg-surface: #fbf8f3;
+      --text-primary: #1c1917;
+      --text-secondary: #57534e;
+      --border-subtle: rgba(28, 25, 23, 0.12);
+      --accent-primary: #b45309;
+      --accent-primary-hover: #92400e;
+      --text-inverse: #faf7f2;
+      --shadow-card: 0 18px 40px -16px rgba(45, 29, 8, 0.22), 0 4px 12px rgba(45, 29, 8, 0.08);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-app: #141413;
+        --bg-surface: #1d1c1a;
+        --text-primary: #f5f2eb;
+        --text-secondary: #b9b3a7;
+        --border-subtle: rgba(245, 242, 235, 0.12);
+        --accent-primary: #e09f3e;
+        --accent-primary-hover: #ebb45b;
+        --text-inverse: #141413;
+        --shadow-card: 0 22px 46px -14px rgba(0, 0, 0, 0.65), 0 4px 12px rgba(0, 0, 0, 0.45);
+      }
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      color: var(--text-primary);
+      background: var(--bg-app);
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .card {
+      width: min(440px, 100%);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 36px 28px;
+      text-align: center;
+      box-shadow: var(--shadow-card);
+    }
+
+    .brand-mark {
+      display: inline-grid;
+      place-items: center;
+      width: 56px;
+      height: 56px;
+      margin-bottom: 16px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #e5c075 0%, #c1913e 100%);
+      border: 1.5px solid #8c5e27;
+      box-shadow: 0 6px 16px rgba(45, 29, 8, 0.22);
+    }
+
+    .code {
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent-primary);
+      margin: 0 0 8px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.55rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    p {
+      margin: 0 0 24px;
+      font-size: 0.96rem;
+      line-height: 1.55;
+      color: var(--text-secondary);
+    }
+
+    .btn-home {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 11px 22px;
+      border-radius: 10px;
+      background: var(--accent-primary);
+      color: var(--text-inverse);
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-decoration: none;
+      box-shadow: 0 4px 12px rgba(28, 25, 23, 0.16);
+      transition: background-color 0.16s ease, transform 0.16s ease;
+    }
+
+    .btn-home:hover {
+      background: var(--accent-primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-home:focus-visible {
+      outline: 2px solid var(--accent-primary);
+      outline-offset: 3px;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 28 28" width="38" height="38">
+        <line x1="7" y1="3" x2="7" y2="25" stroke="#3b2a14" stroke-width="1.3" />
+        <line x1="21" y1="3" x2="21" y2="25" stroke="#3b2a14" stroke-width="1.3" />
+        <line x1="3" y1="7" x2="25" y2="7" stroke="#3b2a14" stroke-width="1.3" />
+        <line x1="3" y1="21" x2="25" y2="21" stroke="#3b2a14" stroke-width="1.3" />
+        <circle cx="9.5" cy="9.5" r="5.3" fill="#18181b" />
+        <circle cx="18.5" cy="18.5" r="5.3" fill="#fafaf9" stroke="#57534e" stroke-width="0.8" />
+      </svg>
+    </div>
+    <p class="code">Error 404</p>
+    <h1>Off the Board</h1>
+    <p>That intersection doesn't exist in Go Dojo. Head back to the board to continue your lessons or play a game.</p>
+    <a class="btn-home" href="/">Return to Go Dojo</a>
+  </main>
+</body>
+</html>

@@ -80,6 +80,9 @@ Open [`tests/test.html`](tests/test.html) directly in your browser (or visit `ht
 ```text
 go-tutorial/
 ├── index.html               # App shell (Learn, Play vs AI, Strategy Coach, Rules dialog, PWA tags)
+├── 404.html                 # Custom 404 page
+├── _headers                 # Cloudflare security headers (CSP, COOP, cache control)
+├── .assetsignore            # Excludes dev/test files from Cloudflare static asset deploys
 ├── manifest.webmanifest     # PWA Web App Manifest (standalone display, icons, shortcuts)
 ├── sw.js                    # Offline-capable Service Worker (network-first with cache fallback)
 ├── serve.ps1                # Zero-dependency PowerShell static HTTP server
