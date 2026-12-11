@@ -83,6 +83,7 @@ go-tutorial/
 ├── 404.html                 # Custom 404 page
 ├── _headers                 # Cloudflare security headers (CSP, COOP, cache control)
 ├── .assetsignore            # Excludes dev/test files from Cloudflare static asset deploys
+├── wrangler.jsonc           # Cloudflare Workers Static Assets config (serves 404.html)
 ├── manifest.webmanifest     # PWA Web App Manifest (standalone display, icons, shortcuts)
 ├── sw.js                    # Offline-capable Service Worker (network-first with cache fallback)
 ├── serve.ps1                # Zero-dependency PowerShell static HTTP server
