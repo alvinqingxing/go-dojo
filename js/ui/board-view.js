@@ -249,8 +249,91 @@
         );
       }
 
-      // Overlays layer: Lesson targets, Hint, Coach comparisons
+      // Overlays layer: Lesson markers, Lesson targets, Hint, Coach comparisons
       const overlayLayer = el('g');
+
+      if (options.markers && options.markers.length > 0) {
+        for (let i = 0; i < options.markers.length; i++) {
+          const m = options.markers[i];
+          if (!m || m.idx < 0 || m.idx >= board.total) continue;
+          const mr = Math.floor(m.idx / size);
+          const mc = m.idx % size;
+          const mx = pad + mc * step;
+          const my = pad + mr * step;
+          const type = m.type || 'label';
+
+          if (type === 'eye') {
+            overlayLayer.appendChild(
+              el('circle', { cx: mx, cy: my, r: stoneR * 0.66, class: 'lesson-marker-eye' })
+            );
+            if (m.text) {
+              overlayLayer.appendChild(
+                el('circle', { cx: mx, cy: my, r: stoneR * 0.44, class: 'lesson-marker-badge lesson-marker-badge--eye' })
+              );
+              overlayLayer.appendChild(
+                el(
+                  'text',
+                  {
+                    x: mx,
+                    y: my + 0.5,
+                    'text-anchor': 'middle',
+                    'dominant-baseline': 'central',
+                    'font-size': stoneR * 0.54,
+                    fill: '#14532d',
+                    class: 'lesson-marker-text'
+                  },
+                  m.text
+                )
+              );
+            }
+          } else if (type === 'warn') {
+            overlayLayer.appendChild(
+              el('circle', { cx: mx, cy: my, r: stoneR * 0.68, class: 'lesson-marker-warn' })
+            );
+            if (m.text) {
+              overlayLayer.appendChild(
+                el('circle', { cx: mx, cy: my, r: stoneR * 0.44, class: 'lesson-marker-badge lesson-marker-badge--warn' })
+              );
+              overlayLayer.appendChild(
+                el(
+                  'text',
+                  {
+                    x: mx,
+                    y: my + 0.5,
+                    'text-anchor': 'middle',
+                    'dominant-baseline': 'central',
+                    'font-size': stoneR * 0.54,
+                    fill: '#9a3412',
+                    class: 'lesson-marker-text'
+                  },
+                  m.text
+                )
+              );
+            }
+          } else {
+            overlayLayer.appendChild(
+              el('circle', { cx: mx, cy: my, r: stoneR * 0.48, class: 'lesson-marker-badge' })
+            );
+            if (m.text) {
+              overlayLayer.appendChild(
+                el(
+                  'text',
+                  {
+                    x: mx,
+                    y: my + 0.5,
+                    'text-anchor': 'middle',
+                    'dominant-baseline': 'central',
+                    'font-size': stoneR * 0.56,
+                    fill: '#1c1917',
+                    class: 'lesson-marker-text'
+                  },
+                  m.text
+                )
+              );
+            }
+          }
+        }
+      }
 
       if (options.targetIndices && options.targetIndices.length > 0) {
         for (let i = 0; i < options.targetIndices.length; i++) {

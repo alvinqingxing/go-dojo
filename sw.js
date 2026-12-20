@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'go-dojo-cache-v1';
+const CACHE_NAME = 'go-dojo-cache-v2';
 
 const PRECACHE_ASSETS = [
   './',

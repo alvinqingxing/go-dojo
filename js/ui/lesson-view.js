@@ -24,6 +24,9 @@
       this.timePillEl = document.getElementById('lesson-time-pill');
       this.bodyEl = document.getElementById('lesson-body');
       this.goalEl = document.getElementById('lesson-goal-text');
+      this.whyCardEl = document.getElementById('lesson-why-card');
+      this.whyTitleEl = document.getElementById('lesson-why-title');
+      this.whyTextEl = document.getElementById('lesson-why-text');
       this.takeawayEl = document.getElementById('lesson-takeaway');
       this.feedbackEl = document.getElementById('lesson-feedback');
       this.stepCounterEl = document.getElementById('lesson-step-counter');
@@ -71,15 +74,16 @@
       const self = this;
 
       this.listEl.innerHTML = '';
+      let prevCategory = null;
       for (let i = 0; i < this.lessons.length; i++) {
         const l = this.lessons[i];
-        if (i === 0 || i === 6) {
+        const category = l.category || (i < 6 ? 'Fundamentals' : 'Tactical Puzzles');
+        if (category !== prevCategory) {
           const heading = document.createElement('div');
-          heading.style.cssText =
-            'font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-muted);padding:' +
-            (i === 0 ? '2px 4px 4px;' : '10px 4px 4px;');
-          heading.textContent = i === 0 ? 'Fundamentals' : 'Tactical Puzzles';
+          heading.className = 'lesson-rail-heading';
+          heading.textContent = category;
           this.listEl.appendChild(heading);
+          prevCategory = category;
         }
         const isDone = completed.includes(l.id);
         const btn = document.createElement('button');
@@ -119,8 +123,30 @@
       this.titleEl.textContent = lesson.number + '. ' + lesson.title;
       this.subtitleEl.textContent = step.title + ' — ' + lesson.subtitle;
       this.timePillEl.textContent = lesson.duration;
-      this.bodyEl.textContent = step.body;
+
+      this.bodyEl.innerHTML = '';
+      const paragraphs = String(step.body || '').split('\n\n');
+      for (let p = 0; p < paragraphs.length; p++) {
+        const paraText = paragraphs[p].trim();
+        if (!paraText) continue;
+        const pEl = document.createElement('p');
+        pEl.textContent = paraText;
+        this.bodyEl.appendChild(pEl);
+      }
+
       this.goalEl.textContent = step.goal;
+
+      const whyText = step.why || lesson.why || '';
+      if (this.whyCardEl) {
+        if (whyText) {
+          this.whyTitleEl.textContent = step.whyTitle || lesson.whyTitle || 'Why This Matters';
+          this.whyTextEl.textContent = whyText;
+          this.whyCardEl.hidden = false;
+        } else {
+          this.whyCardEl.hidden = true;
+        }
+      }
+
       this.takeawayEl.textContent = lesson.takeaway;
       this.boardLabelEl.textContent = step.title;
       this.stepCounterEl.textContent = 'Step ' + (stepIdx + 1) + ' of ' + lesson.steps.length;
@@ -159,11 +185,24 @@
         });
       }
 
+      const rawMarkers = this.stepSolved
+        ? step.solvedMarkers || []
+        : activeTurn.markers || step.markers || [];
+      const self = this;
+      const markers = rawMarkers.map(function (m) {
+        return {
+          idx: self.board.fromCoord(m.coord),
+          type: m.type || 'label',
+          text: m.text || ''
+        };
+      });
+
       this.boardView.render(this.board, {
         interactive: !this.stepSolved && !this.autoReplying,
         showAids: true,
         showCoords: state.showCoords !== false,
-        targetIndices: targetIndices
+        targetIndices: targetIndices,
+        markers: markers
       });
     }
 

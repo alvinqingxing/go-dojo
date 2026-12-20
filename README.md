@@ -10,22 +10,27 @@ No build tools, Node.js, Python, or API keys are required.
 
 ## Features
 
-### 1. Guided Lessons & Tactical Puzzles (`Learn`)
-Ten hands-on interactive modules (20 drills total) directly on the board with instant feedback, dynamic opponent replies, optional hints, and saved progress:
+### 1. Guided Lessons, Patterns & Tactical Puzzles (`Learn`)
+Thirteen hands-on interactive modules (30 drills total) directly on the board with instant feedback, visual eye/shape markers, dynamic opponent replies, optional hints, and saved progress:
 
 **Fundamentals**
 1. **Liberties & Connections** — Orthogonal breathing room and stopping cuts
 2. **Atari & Capturing** — Taking the last liberty of single stones and groups
 3. **Escape & Counter-Capture** — Extending out of Atari and rescuing groups via counter-capture
-4. **Two Eyes & Living Groups** — Building uncapturable two-eye shapes
+4. **Eyes & Living Groups** — What eyes are, why 1 eye dies while 2 eyes live forever, spotting false eyes, and building Straight Four eye-space early
 5. **Suicide & the Ko Rule** — Understanding capture overrides and single-stone Ko fights
 6. **Opening & Territory (9×9)** — 3rd/4th-line corners-sides-center openings and sealing borders
 
+**Patterns to Build (Essential Go Shapes & Frameworks)**
+7. **Good Shapes: Tiger's Mouth & Bamboo** — Building Tiger's Mouths (*Kake-tsugi*), uncuttable Bamboo Joints (*Takefu*), and avoiding heavy Empty Triangles
+8. **Bases & Territory Frameworks** — Corner Enclosures (*Shimari*), Two-Space Bases (*Hiraki*) on the 3rd line, and One-Space Jumps (*Ikken-tobi*)
+9. **Combat Shapes: Ponnuki & Hane** — Capturing into a 4-stone diamond (*Ponnuki*) and playing *Hane* at the head of two stones
+
 **Tactical Puzzles (Multi-Turn Interactive Drills)**
-7. **Tactics: The Ladder (Shicho)** — Chasing stones in a zig-zag into the corner and spotting ladder breakers
-8. **Tactics: Snapback (Uttegaeshi)** — Sacrificing a throw-in stone to sweep a 5-stone group
-9. **Tactics: The Net (Geta)** — Trapping enemy stones loosely from a distance without direct contact
-10. **Tactics: Double Atari & Squeeze** — Forking two groups at once and exploiting Shortage of Liberties (*Damezumari*)
+10. **Tactics: The Ladder (Shicho)** — Chasing stones in a zig-zag into the corner and spotting ladder breakers
+11. **Tactics: Snapback (Uttegaeshi)** — Sacrificing a throw-in stone to sweep a 5-stone group
+12. **Tactics: The Net (Geta)** — Trapping enemy stones loosely from a distance without direct contact
+13. **Tactics: Double Atari & Squeeze** — Forking two groups at once and exploiting Shortage of Liberties (*Damezumari*)
 
 ### 2. Play vs. Local AI (`Play vs AI`)
 - **Board Sizes**: `9×9` (default for learning, Komi `5.5`) and `13×13` (club progression, Komi `6.5`)
@@ -65,7 +70,7 @@ Then open `http://localhost:8080` in your browser.
 
 ## Running Automated Tests
 
-Open [`tests/test.html`](tests/test.html) directly in your browser (or visit `http://localhost:8080/tests/test.html` while running `serve.ps1`) to run the 17 automated unit and integration tests covering:
+Open [`tests/test.html`](tests/test.html) directly in your browser (or visit `http://localhost:8080/tests/test.html` while running `serve.ps1`) to run the 20 automated unit and integration tests covering:
 - Go rules (liberties, captures, suicide, Ko, Undo, consecutive passes, 9×9 & 13×13 coordinates)
 - Chinese Area Scoring & dead-stone removal
 - Tactical & shape heuristics (true eyes, self-atari, empty triangles)
@@ -102,7 +107,7 @@ go-tutorial/
 │   │   ├── ai.js            # Time-sliced UCT MCTS AI (3 tiers) & Hint generator
 │   │   └── coach.js         # Post-game analyzer, scorecard, turning points & action plan
 │   ├── lessons/
-│   │   └── lessons.js       # 6 fundamental lessons + 4 multi-turn tactical puzzle modules (20 drills)
+│   │   └── lessons.js       # 6 fundamentals + 3 patterns-to-build + 4 tactical puzzles (30 drills)
 │   └── ui/
 │       ├── board-view.js    # Reusable interactive SVG Go board renderer
 │       ├── lesson-view.js   # Guided lessons UI controller

@@ -249,8 +249,8 @@
           explanation:
             'Playing at ' +
             coord +
-            ' next to 3 of your own safe stones doesn\'t gain new territory. Spread your stones out to claim open corners, sides, or push against your opponent\'s border.',
-          lessonId: 'territory'
+            ' next to 3 of your own safe stones doesn\'t gain new territory. Spread your stones out into Corner Enclosures, Two-Space Bases, or One-Space Jumps.',
+          lessonId: 'bases-territory'
         });
       } else if (H.isEmptyTriangle(boardBefore, move, playerColor) && wrDelta < -0.05) {
         findings.push({
@@ -260,8 +260,8 @@
           priority: 58,
           title: 'Heavy Shape (Empty Triangle) at ' + coord + ' (Move ' + moveNumber + ')',
           explanation:
-            'Three stones bent tightly around an empty corner form an "empty triangle" — it produces fewer liberties and less reach than a diagonal or knight\'s move extension.',
-          lessonId: 'liberties'
+            'Three stones bent tightly around an empty corner form an "empty triangle" — it produces fewer liberties and less reach than a Tiger\'s Mouth, One-Space Jump, or diagonal extension.',
+          lessonId: 'good-shapes'
         });
       }
     }
@@ -484,14 +484,14 @@
       plan.push({
         priority: 4,
         pillar: 'shape',
-        title: 'Stretch Out — Avoid Clumping & Empty Triangles',
+        title: 'Build Strong Shapes — Avoid Clumping & Empty Triangles',
         ruleOfThumb:
-          'When your stones are already safe, extend 2–3 intersections away or use diagonal/knight\'s moves rather than stacking stones tightly together.',
+          'Aim for Tiger\'s Mouths, Bamboo Joints, Two-Space Bases, and One-Space Jumps rather than stacking stones tightly together.',
         evidence:
           'Tight clumping happened ' +
           (stats.emptyTriangles + stats.overconcentrated) +
           ' time(s); looser, flexible shapes cover more territory per stone.',
-        recommendedLessonId: 'liberties'
+        recommendedLessonId: stats.emptyTriangles >= stats.overconcentrated ? 'good-shapes' : 'bases-territory'
       });
     }
 

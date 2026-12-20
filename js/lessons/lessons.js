@@ -8,6 +8,7 @@
   const LESSONS = [
     {
       id: 'liberties',
+      category: 'Fundamentals',
       number: 1,
       title: 'Liberties & Connections',
       subtitle: 'How stones breathe and stay strong together',
@@ -83,6 +84,7 @@
 
     {
       id: 'atari-capture',
+      category: 'Fundamentals',
       number: 2,
       title: 'Atari & Capturing',
       subtitle: 'Removing opponent stones by taking their last liberty',
@@ -145,6 +147,7 @@
 
     {
       id: 'escape',
+      category: 'Fundamentals',
       number: 3,
       title: 'Escape & Counter-Capture',
       subtitle: 'Two ways to save your stones from Atari',
@@ -211,13 +214,62 @@
 
     {
       id: 'two-eyes',
+      category: 'Fundamentals',
       number: 4,
-      title: 'Two Eyes & Living Groups',
-      subtitle: 'Making a group permanently uncapturable',
-      duration: '~2 min',
+      title: 'Eyes & Living Groups',
+      subtitle: 'What eyes are, why you must build them & how groups live forever',
+      duration: '~4 min',
+      whyTitle: 'Why You Should Actively Build Eyes',
+      why:
+        'Any group without two eyes (or an escape path to a living friend) can eventually be surrounded and captured — flipping both your stones and the enclosed space into opponent points. Once a group has two true eyes, it is permanently safe: you never have to waste moves defending it, freeing you to attack, invade, and claim big territory elsewhere.',
       takeaway:
-        'A group with two separate eyes can never be captured because the opponent would have to fill both eyes simultaneously, which is illegal.',
+        'An eye is an empty point completely walled in by your connected stones (including its diagonal corners). One eye still dies when outside liberties run out, but two separate true eyes make a group uncapturable forever — and never fill your own eyes!',
       steps: [
+        {
+          title: 'What Is an Eye? (Why 1 Eye Dies)',
+          size: 9,
+          setup: {
+            black: ['A8', 'B8', 'B9', 'D9', 'D8'],
+            white: ['A7', 'B7', 'C7', 'D7', 'E8', 'E9'],
+            turn: BLACK
+          },
+          body:
+            'An "eye" is an empty intersection completely surrounded by your connected stones — like the marked corner intersection A9 (1). Because of the No-Suicide rule, White cannot play inside an eye unless doing so captures your whole group at once.\n\nWhy isn\'t one eye enough? If A9 were your ONLY eye, once White fills all outside liberties, playing A9 would capture your entire group — so it becomes legal! With TWO separate eyes, playing in either eye still leaves the other eye open as a liberty, making BOTH eyes permanently illegal for White.',
+          goal: 'Connect solidly at C8 so your group locks in TWO separate eyes (A9 and C9) and becomes immortal.',
+          markers: [
+            { coord: 'A9', type: 'eye', text: '1' },
+            { coord: 'C9', type: 'label', text: '2?' }
+          ],
+          solvedMarkers: [
+            { coord: 'A9', type: 'eye', text: '1' },
+            { coord: 'C9', type: 'eye', text: '2' }
+          ],
+          hintCoords: ['C8'],
+          validate: function (boardBefore, idx) {
+            const coord = boardBefore.toCoord(idx);
+            if (coord === 'C8') {
+              return {
+                ok: true,
+                message:
+                  'Immortal group! Connecting at C8 created two separate eyes (A9 and C9). White would need two moves at once to capture you — which is impossible.'
+              };
+            }
+            if (coord === 'A9' || coord === 'C9') {
+              return {
+                ok: false,
+                message:
+                  'Never fill your own eye! Filling ' +
+                  coord +
+                  ' shrinks your group down to a single eye, letting White capture you. Seal the wall at C8 instead.'
+              };
+            }
+            return {
+              ok: false,
+              message:
+                'Look at the open gap at C8 between your two halves. If you leave C8 open, White will push in and destroy your second eye — play C8!'
+            };
+          }
+        },
         {
           title: 'Split Space Into Two Eyes',
           size: 9,
@@ -227,8 +279,12 @@
             turn: BLACK
           },
           body:
-            'Your Black group along the top edge is completely surrounded by White, with 3 open intersections inside (D9, E9, F9). If White plays the middle point E9 first, you won\'t be able to make two eyes!',
-          goal: 'Play the vital center point E9 to split the space into two separate eyes (D9 and F9).',
+            'Having open space inside your group isn\'t enough by itself — you must divide it into TWO separate eyes!\n\nRight now your surrounded top group has 3 open intersections in a row (D9, E9, F9). If White plays the center vital point E9 first, you can no longer split the room into two eyes and the entire group dies.',
+          goal: 'Play the vital center point E9 to divide your space into two separate eyes (D9 and F9).',
+          solvedMarkers: [
+            { coord: 'D9', type: 'eye', text: '1' },
+            { coord: 'F9', type: 'eye', text: '2' }
+          ],
           hintCoords: ['E9'],
           validate: function (boardBefore, idx) {
             const coord = boardBefore.toCoord(idx);
@@ -236,7 +292,7 @@
               return {
                 ok: true,
                 message:
-                  'Immortal group! With separate eyes at D9 and F9, White can never capture this Black group.'
+                  'Alive forever! Splitting at E9 turns a vulnerable 3-point room into two separate eyes (D9 and F9) that White can never capture.'
               };
             }
             if (coord === 'D9' || coord === 'F9') {
@@ -245,7 +301,7 @@
                 message:
                   'Playing on the side (' +
                   coord +
-                  ') leaves only one combined space — White could play in the middle and kill your group. Aim for the center point E9!'
+                  ') leaves only one combined space — White can play inside and kill your group. Aim for the center vital point E9!'
               };
             }
             return {
@@ -256,38 +312,129 @@
           }
         },
         {
-          title: 'Connect to Complete the Second Eye',
+          title: 'True Eye vs. False Eye',
           size: 9,
           setup: {
-            black: ['A8', 'B8', 'B9', 'D9', 'D8'],
+            black: ['A8', 'B8', 'B9', 'C8', 'D9'],
             white: ['A7', 'B7', 'C7', 'D7', 'E8', 'E9'],
             turn: BLACK
           },
           body:
-            'You already have one solid eye in the corner at A9. Your stones at D9–D8 are almost forming a second eye at C9, but there\'s an open cut at C8.',
-          goal: 'Connect solidly at C8 to lock in two true eyes (A9 and C9).',
-          hintCoords: ['C8'],
+            'Watch out for the #1 eye-building trap: the "False Eye"! At first glance, C9 looks surrounded on all 3 orthogonal sides by Black stones (B9, C8, D9).\n\nLook closely at C9\'s diagonal corner at D8: it\'s open! If White steps into D8, your stone at D9 drops into Atari, forcing you to fill C9 yourself — destroying your second eye and killing the whole group.',
+          whyTitle: 'How to Spot a True Eye',
+          why:
+            'An eye on the edge or corner is only TRUE if you control every diagonal corner touching it (in the center, you must control at least 3 of its 4 diagonals). Otherwise the opponent can put part of your wall in Atari and collapse the eye.',
+          goal: 'Secure the open diagonal corner at D8 to connect D9 and turn the false eye at C9 into a true second eye.',
+          markers: [
+            { coord: 'A9', type: 'eye', text: '1' },
+            { coord: 'C9', type: 'warn', text: '?' }
+          ],
+          solvedMarkers: [
+            { coord: 'A9', type: 'eye', text: '1' },
+            { coord: 'C9', type: 'eye', text: '2' }
+          ],
+          hintCoords: ['D8'],
           validate: function (boardBefore, idx) {
             const coord = boardBefore.toCoord(idx);
-            if (coord === 'C8') {
+            if (coord === 'D8') {
               return {
                 ok: true,
                 message:
-                  'Alive forever! C8 connects your two halves and turns A9 and C9 into two true eyes.'
+                  'True eye secured! Protecting the diagonal corner at D8 united D9 with your group and turned C9 into an unbreakable second eye.'
+              };
+            }
+            if (coord === 'C9') {
+              return {
+                ok: false,
+                message:
+                  'Filling C9 destroys your own eye space and leaves only 1 eye at A9! Instead, protect C9\'s open diagonal corner at D8.'
               };
             }
             return {
               ok: false,
               message:
-                'If you leave C8 open, White can push into C8 and destroy your second eye. Play at C8!'
+                'White threatens to step into D8 and put D9 in Atari, collapsing C9! Play at D8 to lock in both diagonals of C9.'
             };
           }
+        },
+        {
+          title: 'Build Living Room Early (Straight Four)',
+          size: 9,
+          setup: {
+            black: ['B9', 'B8', 'C8', 'D8', 'E8', 'F8', 'G8'],
+            white: ['A9', 'A8', 'B7', 'C7', 'D7', 'E7', 'F7', 'G7', 'H8', 'H9'],
+            turn: BLACK
+          },
+          body:
+            'In real games, you don\'t wait until you\'re trapped to think about eyes — you actively build wide enough eye-space early! A 4-point row ("Straight Four") is unconditionally alive because it has TWO vital points (D9 and E9): whichever one your opponent attacks, you simply play the other.\n\nRight now White threatens to push into G9 and shrink your room to only 3 spaces. Block wide first, then answer White\'s invasion!',
+          whyTitle: 'Why Players Aim for 4+ Spaces of Eye-Room',
+          why:
+            'A 3-point room needs YOUR move in the center to live (lose the race and you die). A 4-point room ("Straight Four") lives automatically even if the opponent plays first — that\'s why strong players stretch wide bases early.',
+          goal: 'Block at G9 to keep a 4-point Straight Four (C9–F9). When White attacks one vital point, play the other to guarantee two eyes!',
+          solvedMarkers: [
+            { coord: 'C9', type: 'eye', text: '1' },
+            { coord: 'F9', type: 'eye', text: '2' }
+          ],
+          turns: [
+            {
+              hintCoords: ['G9'],
+              autoReply: 'D9',
+              validate: function (boardBefore, idx) {
+                const coord = boardBefore.toCoord(idx);
+                if (coord === 'G9') {
+                  return {
+                    ok: true,
+                    message:
+                      'Wide living room secured! You kept 4 spaces (C9–F9). White struck one vital point at D9 — now play the other vital point at E9!'
+                  };
+                }
+                if (coord === 'F9') {
+                  return {
+                    ok: false,
+                    message:
+                      'Blocking too tightly at F9 leaves only 3 spaces (C9–E9), letting White play D9 and kill your whole group! Block wider at G9 to preserve 4 spaces.'
+                  };
+                }
+                return {
+                  ok: false,
+                  message:
+                    'Keep your interior 4 spaces wide by blocking White at G9 on the right edge!'
+                };
+              }
+            },
+            {
+              hintCoords: ['E9'],
+              validate: function (boardBefore, idx) {
+                const coord = boardBefore.toCoord(idx);
+                if (coord === 'E9') {
+                  return {
+                    ok: true,
+                    message:
+                      'Unconditionally alive! F9 is already a true eye, and White\'s invading stone at D9 is trapped in Atari with no escape (C9 is illegal suicide for White), guaranteeing your second eye!'
+                  };
+                }
+                if (coord === 'C9') {
+                  return {
+                    ok: false,
+                    message:
+                      'Playing C9 lets White push into E9 and ruin your room! Play E9 directly to lock in eye F9 while trapping White D9 in Atari.'
+                  };
+                }
+                return {
+                  ok: false,
+                  message:
+                    'White took vital point D9 — play the mirror vital point at E9 to split the space and trap White\'s stone!'
+                };
+              }
+            }
+          ]
         }
       ]
     },
 
     {
       id: 'ko-suicide',
+      category: 'Fundamentals',
       number: 5,
       title: 'Suicide & the Ko Rule',
       subtitle: 'The two special legality rules in Go',
@@ -354,6 +501,7 @@
 
     {
       id: 'territory',
+      category: 'Fundamentals',
       number: 6,
       title: 'Opening & Territory (9×9)',
       subtitle: 'Where to play first and how games are won',
@@ -432,8 +580,506 @@
     },
 
     {
-      id: 'ladders',
+      id: 'good-shapes',
+      category: 'Patterns to Build',
       number: 7,
+      title: 'Good Shapes: Tiger\'s Mouth & Bamboo',
+      subtitle: 'Strong, flexible connections that resist cuts and make eyes',
+      duration: '~3 min',
+      whyTitle: 'Why Aim for Good Shape (Katachi)?',
+      why:
+        'In Go, how your stones relate to each other matters just as much as how many stones you have. Building Tiger\'s Mouths and Bamboo Joints keeps groups uncuttable with maximum liberties and natural eye-shape, while avoiding heavy Empty Triangles keeps your stones fast and efficient.',
+      takeaway:
+        'Aim to build Tiger\'s Mouths (3-stone mouths that punish pokes) and Bamboo Joints (uncuttable parallel pairs). Avoid clumping 3 stones into an Empty Triangle around an empty corner.',
+      steps: [
+        {
+          title: 'Build a Tiger\'s Mouth (Kake-tsugi)',
+          size: 9,
+          setup: {
+            black: ['D5', 'E6'],
+            white: ['C6', 'F6'],
+            turn: BLACK
+          },
+          body:
+            'A "Tiger\'s Mouth" is three stones arranged around an open intersection (like jaws waiting to snap shut). It connects your stones flexibly, reaches outward, and naturally builds an eye!\n\nRight now your stones at D5 and E6 are diagonal. If you connect clumsily at E5, you clump into a heavy Empty Triangle (around empty D6). Instead, form a Tiger\'s Mouth at F5!',
+          goal: 'Play F5 to form a Tiger\'s Mouth around E5. When White steps inside the mouth, snap the jaw shut to capture!',
+          markers: [
+            { coord: 'E5', type: 'label', text: 'M' }
+          ],
+          solvedMarkers: [
+            { coord: 'E5', type: 'eye', text: '★' }
+          ],
+          turns: [
+            {
+              hintCoords: ['F5'],
+              autoReply: 'E5',
+              validate: function (boardBefore, idx) {
+                const coord = boardBefore.toCoord(idx);
+                if (coord === 'F5') {
+                  return {
+                    ok: true,
+                    message:
+                      'Textbook Tiger\'s Mouth! White greedily stepped inside your mouth at E5 and dropped straight into Atari — capture at E4!'
+                  };
+                }
+                if (coord === 'E5' || coord === 'D6') {
+                  return {
+                    ok: false,
+                    message:
+                      'Playing ' +
+                      coord +
+                      ' clumps your stones into a heavy Empty Triangle! Step out to F5 instead to build a Tiger\'s Mouth around E5.'
+                  };
+                }
+                return {
+                  ok: false,
+                  message:
+                    'Form a 3-stone Tiger\'s Mouth around the marked mouth point E5 by playing F5!'
+                };
+              }
+            },
+            {
+              hintCoords: ['E4'],
+              validate: function (boardBefore, idx, boardAfter, playRes) {
+                if (boardBefore.toCoord(idx) === 'E4' && playRes.captured.length === 1) {
+                  return {
+                    ok: true,
+                    message:
+                      'Snap! Because a Tiger\'s Mouth leaves any intruder with only 1 liberty, your opponent cannot safely cut through it — and look at the strong diamond shape you just built!'
+                  };
+                }
+                return {
+                  ok: false,
+                  message:
+                    'White\'s stone inside the Tiger\'s Mouth (E5) only has 1 liberty left at E4 — snap the jaw shut!'
+                };
+              }
+            }
+          ]
+        },
+        {
+          title: 'Build a Bamboo Joint (Takefu)',
+          size: 9,
+          setup: {
+            black: ['D5', 'D6', 'F5'],
+            white: ['E7', 'E4', 'C6', 'G5'],
+            turn: BLACK
+          },
+          body:
+            'The "Bamboo Joint" is two parallel 2-stone walls separated by one column (D5–D6 facing F5–F6). It is one of the strongest patterns in Go: uncuttable without ever filling the middle, while maximizing liberties and eye-making potential!\n\nWhite threatens from both above (E7) and below (E4). Complete the Bamboo Joint so whichever gap White enters, you simply block the other.',
+          goal: 'Play F6 to complete the Bamboo Joint, then block the opposite gap when White tries to wedge in!',
+          markers: [
+            { coord: 'E6', type: 'label', text: 'A' },
+            { coord: 'E5', type: 'label', text: 'B' }
+          ],
+          turns: [
+            {
+              hintCoords: ['F6'],
+              autoReply: 'E6',
+              validate: function (boardBefore, idx) {
+                const coord = boardBefore.toCoord(idx);
+                if (coord === 'F6') {
+                  return {
+                    ok: true,
+                    message:
+                      'Clean Bamboo Joint! White tried to push into gap A (E6) — now block gap B (E5) to stay 100% connected!'
+                  };
+                }
+                if (coord === 'E5') {
+                  return {
+                    ok: false,
+                    message:
+                      'Filling E5 directly is slower and lets White press down at F6. Build the Bamboo Joint at F6 first so both gaps stay protected!'
+                  };
+                }
+                if (coord === 'E6') {
+                  return {
+                    ok: false,
+                    message:
+                      'E6 is only diagonal to F5 — White can wedge into E5 and split you apart! Complete the Bamboo Joint at F6 instead.'
+                  };
+                }
+                return {
+                  ok: false,
+                  message:
+                    'Complete the parallel 2-stone Bamboo Joint opposite D5–D6 by playing F6!'
+                };
+              }
+            },
+            {
+              hintCoords: ['E5'],
+              validate: function (boardBefore, idx, boardAfter) {
+                const coord = boardBefore.toCoord(idx);
+                if (coord === 'E5') {
+                  const g = boardAfter.getGroup(idx);
+                  return {
+                    ok: true,
+                    message:
+                      'Uncuttable! All 5 Black stones are solidly united with ' +
+                      g.liberties.length +
+                      ' liberties. Aim for Bamboo Joints whenever two groups face each other across a 1-space gap!'
+                  };
+                }
+                return {
+                  ok: false,
+                  message:
+                    'White pushed into E6 — connect solidly through the other gap at E5!'
+                };
+              }
+            }
+          ]
+        },
+        {
+          title: 'Avoid the Empty Triangle',
+          size: 9,
+          setup: {
+            black: ['D5', 'E5'],
+            white: ['C5', 'C6', 'D4', 'E4', 'F4', 'G5'],
+            turn: BLACK
+          },
+          body:
+            'Just as important as knowing good shapes is avoiding the most common bad shape: the "Empty Triangle" — three stones bent tightly around an empty corner (like playing D6 or E6 next to D5–E5).\n\nAn Empty Triangle crowds your own stones, wastes liberties, and moves slowly. Instead, expand smoothly upward into open space using a One-Space Jump (E7 or D7) or a flexible diagonal (F6)!',
+          goal: 'Expand upward into the open center WITHOUT forming an Empty Triangle (avoid D6 and E6).',
+          hintCoords: ['E7', 'F6', 'D7'],
+          validate: function (boardBefore, idx) {
+            const H = GoDojo.Heuristics;
+            const coord = boardBefore.toCoord(idx);
+            if (coord === 'D6' || coord === 'E6') {
+              return {
+                ok: false,
+                message:
+                  'Heavy shape! Playing ' +
+                  coord +
+                  ' forms an Empty Triangle with D5–E5 around an empty corner. Reach further into open space with a One-Space Jump (E7 or D7) or diagonal (F6)!'
+              };
+            }
+            if (coord === 'E7' || coord === 'D7' || coord === 'F6') {
+              return {
+                ok: true,
+                message:
+                  'Light, efficient shape at ' +
+                  coord +
+                  '! Instead of clumping into an Empty Triangle, your stones stay flexible and claim far more central space.'
+              };
+            }
+            if (H.isEmptyTriangle(boardBefore, idx, BLACK)) {
+              return {
+                ok: false,
+                message:
+                  coord +
+                  ' forms an Empty Triangle! Aim one step further upward (E7, D7, or F6) for light, fast shape.'
+              };
+            }
+            return {
+              ok: false,
+              message:
+                'Stay connected to your D5–E5 group while expanding smoothly upward — try a One-Space Jump (E7 or D7) or diagonal (F6)!'
+            };
+          }
+        }
+      ]
+    },
+
+    {
+      id: 'bases-territory',
+      category: 'Patterns to Build',
+      number: 8,
+      title: 'Bases & Territory Frameworks',
+      subtitle: 'Corner enclosures, two-space bases & one-space jumps',
+      duration: '~3 min',
+      whyTitle: 'Why Build Frameworks & Bases?',
+      why:
+        'Single isolated stones are easy for your opponent to surround and attack, while placing stones side-by-side wastes moves. Learning Go\'s standard spacing patterns — Corner Enclosures, Two-Space Bases, and One-Space Jumps — lets you surround large territory fast AND guarantee room to build two eyes.',
+      takeaway:
+        'Pair corner stones with a Knight\'s Move enclosure, stretch Two-Space Bases along the 3rd line for instant eye-room, and use One-Space Jumps to expand or escape into the center.',
+      steps: [
+        {
+          title: 'Corner Enclosure (Knight\'s Move)',
+          size: 9,
+          setup: {
+            black: ['C4'],
+            white: ['G7'],
+            turn: BLACK
+          },
+          body:
+            'A single corner stone at C4 (the 3-4 point) is a great start, but your opponent can still approach and invade the corner.\n\nAdding a second stone a Knight\'s Move away at E3 (two steps right, one step down) forms a "Corner Enclosure" (Shimari) — two stones working together to stake out a fortress of ~10 corner points with zero wasted moves!',
+          goal: 'Build a Knight\'s Move Corner Enclosure at E3 to lock down the bottom-left corner.',
+          solvedMarkers: [
+            { coord: 'C3', type: 'eye' },
+            { coord: 'D3', type: 'eye' }
+          ],
+          hintCoords: ['E3'],
+          validate: function (boardBefore, idx) {
+            const coord = boardBefore.toCoord(idx);
+            if (coord === 'E3') {
+              return {
+                ok: true,
+                message:
+                  'Classic Shimari! C4 + E3 is the Knight\'s Move Corner Enclosure — just two stones working together to secure the entire bottom-left corner.'
+              };
+            }
+            if (coord === 'C3' || coord === 'D4' || coord === 'B4' || coord === 'C5') {
+              return {
+                ok: false,
+                message:
+                  coord +
+                  ' is right next to C4 — too slow and cramped in the opening! Stretch to a Knight\'s Move at E3 to enclose far more corner territory.'
+              };
+            }
+            if (coord === 'D3') {
+              return {
+                ok: false,
+                message:
+                  'D3 (diagonal) is solid, but a bit small for an open corner. Stretch one step further to the Knight\'s Move at E3!'
+              };
+            }
+            return {
+              ok: false,
+              message:
+                'From C4, count two intersections right and one down along the 3rd line to form the Knight\'s Move enclosure at E3!'
+            };
+          }
+        },
+        {
+          title: 'Make a Two-Space Base (3rd Line)',
+          size: 9,
+          setup: {
+            black: ['C3', 'G7'],
+            white: ['C7', 'G5'],
+            turn: BLACK
+          },
+          body:
+            'One of Go\'s golden rules is: "Two spaces on the 3rd line makes a living base." Leaving exactly TWO empty intersections between two stones on the 3rd line stakes out healthy side territory AND leaves enough room underneath to easily make two eyes if attacked!\n\nYour bottom-left stone at C3 has an open 3rd line stretching to the right.',
+          whyTitle: 'How Bases Connect Back to Eyes',
+          why:
+            'Remember Lesson 4: groups need wide room to build two eyes. A Two-Space Base (Hiraki) on the 3rd line is the exact spacing that gives you eye-making room in a single move without leaving an easy invasion gap.',
+          goal: 'Extend two open spaces from C3 along the 3rd line to F3 to establish a strong living base.',
+          solvedMarkers: [
+            { coord: 'D3', type: 'eye', text: '1' },
+            { coord: 'E3', type: 'eye', text: '2' }
+          ],
+          hintCoords: ['F3'],
+          validate: function (boardBefore, idx) {
+            const coord = boardBefore.toCoord(idx);
+            if (coord === 'F3') {
+              return {
+                ok: true,
+                message:
+                  'Textbook Two-Space Base! Leaving 2 open spaces (D3 and E3) along the 3rd line claims solid bottom territory and gives your group plenty of eye-room.'
+              };
+            }
+            if (coord === 'D3') {
+              return {
+                ok: false,
+                message:
+                  'D3 is touching C3 — too cramped! Stretch two open spaces away to F3 so you claim more territory and eye-space.'
+              };
+            }
+            if (coord === 'E3') {
+              return {
+                ok: false,
+                message:
+                  'E3 only leaves 1 empty space. With the bottom side wide open, stretch two full spaces to F3 for a stronger base!'
+              };
+            }
+            if (coord === 'G3' || coord === 'H3') {
+              return {
+                ok: false,
+                message:
+                  'Stretching 3+ spaces away leaves too wide a gap for White to invade between your stones! Leave exactly 2 empty intersections (D3, E3) and play F3.'
+              };
+            }
+            return {
+              ok: false,
+              message:
+                'Follow the 3rd line to the right of C3, skip two intersections (D3 and E3), and play at F3!'
+            };
+          }
+        },
+        {
+          title: 'One-Space Jump (Ikken-tobi)',
+          size: 9,
+          setup: {
+            black: ['B5', 'C5'],
+            white: ['B7', 'C7', 'B3', 'C3'],
+            turn: BLACK
+          },
+          body:
+            'When you need to escape into the center or grow a wall fast, the "One-Space Jump" (skipping one intersection straight ahead) is your best friend. Go even has a proverb for it: "Never cut a one-space jump" — because any opponent wedge in the middle walks straight into an immediate Atari!\n\nWhite is closing in on your left-side group from top and bottom. Leap out into the center with a One-Space Jump!',
+          goal: 'Jump one space forward to E5, then punish White\'s attempted cut through the middle with an Atari!',
+          turns: [
+            {
+              hintCoords: ['E5'],
+              autoReply: 'D5',
+              validate: function (boardBefore, idx) {
+                const coord = boardBefore.toCoord(idx);
+                if (coord === 'E5') {
+                  return {
+                    ok: true,
+                    message:
+                      'Fast, light jump! White foolishly tried to cut right through the gap at D5 — put D5 in Atari from above (D6) or below (D4)!'
+                  };
+                }
+                if (coord === 'D5') {
+                  return {
+                    ok: false,
+                    message:
+                      'Crawling to D5 is slow and lets White block in front at E5 to seal you in! Leap one space faster into the center at E5.'
+                  };
+                }
+                if (coord === 'F5') {
+                  return {
+                    ok: false,
+                    message:
+                      'F5 is a two-space jump in the center — too loose, letting White cut cleanly between your stones! Use a sturdy One-Space Jump at E5.'
+                  };
+                }
+                return {
+                  ok: false,
+                  message:
+                    'Skip one intersection straight out from C5 and play the One-Space Jump at E5!'
+                };
+              }
+            },
+            {
+              hintCoords: ['D6', 'D4'],
+              validate: function (boardBefore, idx, boardAfter) {
+                const coord = boardBefore.toCoord(idx);
+                if (coord === 'D6' || coord === 'D4') {
+                  const wg = boardAfter.getGroup(boardAfter.fromCoord('D5'));
+                  if (wg && wg.liberties.length === 1) {
+                    return {
+                      ok: true,
+                      message:
+                        'Proverb proven! Playing ' +
+                        coord +
+                        ' put White\'s cutting stone D5 straight into Atari while keeping your escaping group connected and strong.'
+                    };
+                  }
+                }
+                return {
+                  ok: false,
+                  message:
+                    'White wedged into D5 with only 2 liberties (D6 and D4) — play either D6 or D4 to put D5 immediately in Atari!'
+                };
+              }
+            }
+          ]
+        }
+      ]
+    },
+
+    {
+      id: 'combat-patterns',
+      category: 'Patterns to Build',
+      number: 9,
+      title: 'Combat Shapes: Ponnuki & Hane',
+      subtitle: 'Winning local fights with classic high-value shapes',
+      duration: '~3 min',
+      whyTitle: 'Why Build Ponnuki & Hane in Fights?',
+      why:
+        'When stones collide in the middle game, two classic shapes swing local fights in your favor: capturing into a 4-stone diamond (Ponnuki) creates instant thickness and eye-shape in all directions, while bending around the head of an opponent\'s wall (Hane) stunts their growth and builds your own outer territory.',
+      takeaway:
+        'Always spot opportunities to capture into a Ponnuki ("worth 30 points") and remember the proverb: "Hane at the head of two stones" to cap an opponent\'s expansion.',
+      steps: [
+        {
+          title: 'Capture Into a Ponnuki',
+          size: 9,
+          setup: {
+            black: ['D5', 'E6', 'E4', 'C3'],
+            white: ['E5', 'G5', 'G3'],
+            turn: BLACK
+          },
+          body:
+            'A "Ponnuki" is the gleaming 4-stone diamond formed when you surround and capture a single stone in the center. It is so powerful that a famous Go proverb says: "A Ponnuki is worth 30 points!"\n\nWhy? Those four diamond stones radiate influence in every direction, have tons of liberties, and immediately give you natural eye-making shape. Don\'t let White escape and connect to G5!',
+          goal: 'Capture White\'s stone at E5 by playing F5 to complete a powerful central Ponnuki.',
+          solvedMarkers: [
+            { coord: 'E5', type: 'eye', text: '★' }
+          ],
+          hintCoords: ['F5'],
+          validate: function (boardBefore, idx, boardAfter, playRes) {
+            if (boardBefore.toCoord(idx) === 'F5' && playRes.captured.length === 1) {
+              return {
+                ok: true,
+                message:
+                  'Textbook Ponnuki! Your 4-stone diamond dominates the center of the board, splits White\'s stones, and creates instant eye-shape around E5.'
+              };
+            }
+            return {
+              ok: false,
+              message:
+                'White\'s stone at E5 has only 1 liberty left at F5 — capture it there to complete your 4-stone Ponnuki diamond!'
+            };
+          }
+        },
+        {
+          title: 'Hane at the Head of Two Stones',
+          size: 9,
+          setup: {
+            black: ['D4', 'D5', 'C3'],
+            white: ['E4', 'E5', 'F3'],
+            turn: BLACK
+          },
+          body:
+            'A "Hane" means wrapping diagonally around the front tip of an opponent\'s stone. One of Go\'s most famous proverbs is: "Hane at the head of two stones!"\n\nYour two stones (D4–D5) stand side-by-side with White\'s two stones (E4–E5). Extending straight up to D6 is slow and lets White take the front. Bend around the head of White\'s pair at E6 instead!',
+          goal: 'Play the Hane at the head of White\'s two stones (E6), then connect solidly when White pushes back!',
+          turns: [
+            {
+              hintCoords: ['E6'],
+              autoReply: 'F6',
+              validate: function (boardBefore, idx) {
+                const coord = boardBefore.toCoord(idx);
+                if (coord === 'E6') {
+                  return {
+                    ok: true,
+                    message:
+                      'Strong Hane! Wrapping around E5 capped White\'s wall. White pushed back at F6 threatening to cut — connect solidly at D6!'
+                  };
+                }
+                if (coord === 'D6') {
+                  return {
+                    ok: false,
+                    message:
+                      'Extending straight up to D6 is passive — it lets White play E6 first and press you down! Wrap around the head of White\'s two stones at E6.'
+                  };
+                }
+                return {
+                  ok: false,
+                  message:
+                    'Wrap diagonally around the front tip of White\'s two-stone wall (E4–E5) by playing E6!'
+                };
+              }
+            },
+            {
+              hintCoords: ['D6'],
+              validate: function (boardBefore, idx, boardAfter) {
+                const coord = boardBefore.toCoord(idx);
+                if (coord === 'D6') {
+                  const g = boardAfter.getGroup(idx);
+                  return {
+                    ok: true,
+                    message:
+                      'Commanding wall! Connecting at D6 unified your group with ' +
+                      g.liberties.length +
+                      ' liberties and locked White underneath while you control the upper board.'
+                  };
+                }
+                return {
+                  ok: false,
+                  message:
+                    'White threatens to cut between D5 and E6! Connect solidly at D6 to complete your thick outer wall.'
+                };
+              }
+            }
+          ]
+        }
+      ]
+    },
+
+    {
+      id: 'ladders',
+      category: 'Tactical Puzzles',
+      number: 10,
       title: 'Tactics: The Ladder (Shicho)',
       subtitle: 'Chasing stones in a zig-zag into the edge',
       duration: '~3 min',
@@ -583,7 +1229,8 @@
 
     {
       id: 'snapback',
-      number: 8,
+      category: 'Tactical Puzzles',
+      number: 11,
       title: 'Tactics: Snapback (Uttegaeshi)',
       subtitle: 'Sacrifice one stone to immediately capture a whole group',
       duration: '~3 min',
@@ -699,7 +1346,8 @@
 
     {
       id: 'net',
-      number: 9,
+      category: 'Tactical Puzzles',
+      number: 12,
       title: 'Tactics: The Net (Geta)',
       subtitle: 'Trapping stones loosely without even touching them',
       duration: '~3 min',
@@ -849,7 +1497,8 @@
 
     {
       id: 'double-atari',
-      number: 10,
+      category: 'Tactical Puzzles',
+      number: 13,
       title: 'Tactics: Double Atari & Squeeze',
       subtitle: 'Threatening two groups at once & exploiting crowded liberties',
       duration: '~3 min',

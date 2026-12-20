@@ -404,6 +404,45 @@
   gap: var(--space-2);
 }
 
+.lesson-rail-heading {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  padding: 10px 4px 2px;
+}
+
+.lesson-rail-heading:first-child {
+  padding-top: 2px;
+}
+
+.lesson-body {
+  margin: 0 0 14px;
+  font-size: 0.91rem;
+  line-height: 1.55;
+  color: var(--text-primary);
+}
+
+.lesson-body p {
+  margin: 0 0 10px;
+}
+
+.lesson-body p:last-child {
+  margin-bottom: 0;
+}
+
+.lesson-why-card {
+  border-left: 4px solid var(--accent-good);
+}
+
+.lesson-why-card p {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.52;
+  color: var(--text-secondary);
+}
+
 .lesson-item {
   width: 100%;
   text-align: left;

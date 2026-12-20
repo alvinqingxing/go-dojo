@@ -311,14 +311,26 @@
         });
       });
 
-      // 6. Guided Lessons & Tactical Puzzles Integrity
-      suite('6. Guided Lessons & Tactical Puzzles Integrity', function (test) {
-        test('All 10 lessons (20 drills, including multi-turn ladders, snapbacks, nets & double atari) validate cleanly', function () {
-          assertEq(GoDojo.Lessons.length, 10, 'Should have 10 lessons (6 fundamentals + 4 tactical puzzle modules)');
-          GoDojo.Lessons.forEach(function (lesson) {
+      // 6. Guided Lessons, Patterns & Tactical Puzzles Integrity
+      suite('6. Guided Lessons, Patterns & Tactical Puzzles Integrity', function (test) {
+        test('All 13 lessons (30 drills across Fundamentals, Patterns to Build & Tactical Puzzles) validate cleanly', function () {
+          assertEq(GoDojo.Lessons.length, 13, 'Should have 13 lessons (6 fundamentals + 3 patterns + 4 tactical puzzles)');
+          let totalDrills = 0;
+          GoDojo.Lessons.forEach(function (lesson, idx) {
+            assertEq(lesson.number, idx + 1, lesson.id + ' should have sequential number');
+            assert(lesson.category && lesson.category.length > 0, lesson.id + ' should declare a category');
             assert(lesson.steps.length >= 2, lesson.id + ' should have >= 2 steps');
             lesson.steps.forEach(function (step) {
+              totalDrills++;
               const b = GoBoard.fromSetup(step.size || 9, step.setup);
+              ['markers', 'solvedMarkers'].forEach(function (mk) {
+                if (step[mk]) {
+                  step[mk].forEach(function (m) {
+                    const mIdx = b.fromCoord(m.coord);
+                    assert(mIdx >= 0 && mIdx < b.total, lesson.id + ' / ' + step.title + ' invalid marker ' + m.coord);
+                  });
+                }
+              });
               const turns = step.turns && step.turns.length > 0 ? step.turns : [step];
               turns.forEach(function (turn, tIdx) {
                 const before = b.clone();
@@ -346,6 +358,64 @@
               });
             });
           });
+          assertEq(totalDrills, 30, 'Should have 30 interactive drills total');
+        });
+
+        test('Eyes lesson: True Eye vs False Eye & Straight Four enforce exact Go life-and-death', function () {
+          const eyes = GoDojo.Lessons.find(function (l) { return l.id === 'two-eyes'; });
+          assertEq(eyes.steps.length, 4, 'Eyes lesson should have 4 progressive steps');
+
+          // Step 3: False eye at C9 becomes true eye after D8, making both eyes illegal suicide for White
+          const falseEyeBoard = GoBoard.fromSetup(9, eyes.steps[2].setup);
+          assert(H.isTrueEye(falseEyeBoard, falseEyeBoard.fromCoord('A9'), BLACK), 'A9 starts as true eye');
+          assert(!H.isTrueEye(falseEyeBoard, falseEyeBoard.fromCoord('C9'), BLACK), 'C9 starts as false eye');
+          falseEyeBoard.play(falseEyeBoard.fromCoord('D8'));
+          assert(H.isTrueEye(falseEyeBoard, falseEyeBoard.fromCoord('C9'), BLACK), 'C9 becomes true eye after D8');
+          assertEq(falseEyeBoard.checkMove(falseEyeBoard.fromCoord('A9'), WHITE).reason, 'suicide');
+          assertEq(falseEyeBoard.checkMove(falseEyeBoard.fromCoord('C9'), WHITE).reason, 'suicide');
+
+          // Step 4: Straight Four (G9 -> White D9 -> Black E9) makes C9 suicide for White and F9 a true eye
+          const straightFour = GoBoard.fromSetup(9, eyes.steps[3].setup);
+          straightFour.play(straightFour.fromCoord('G9'));
+          straightFour.play(straightFour.fromCoord('D9'));
+          straightFour.play(straightFour.fromCoord('E9'));
+          assert(H.isTrueEye(straightFour, straightFour.fromCoord('F9'), BLACK), 'F9 is a true eye');
+          assertEq(straightFour.checkMove(straightFour.fromCoord('C9'), WHITE).reason, 'suicide');
+        });
+
+        test('Patterns to Build: Tiger\'s Mouth, Bamboo Joint, and Empty Triangle avoidance work as taught', function () {
+          const shapes = GoDojo.Lessons.find(function (l) { return l.id === 'good-shapes'; });
+          // Tiger's Mouth: stepping inside puts White in Atari and Black captures
+          const tm = GoBoard.fromSetup(9, shapes.steps[0].setup);
+          tm.play(tm.fromCoord('F5'));
+          tm.play(tm.fromCoord('E5'));
+          assertEq(tm.getGroup(tm.fromCoord('E5')).liberties.length, 1, 'White inside Tiger\'s Mouth must be in Atari');
+          const cap = tm.play(tm.fromCoord('E4'));
+          assertEq(cap.captured.length, 1, 'Snapping Tiger\'s Mouth shut captures White E5');
+
+          // Bamboo Joint: stays 100% connected as one 5-stone group
+          const bj = GoBoard.fromSetup(9, shapes.steps[1].setup);
+          bj.play(bj.fromCoord('F6'));
+          bj.play(bj.fromCoord('E6'));
+          bj.play(bj.fromCoord('E5'));
+          assertEq(bj.getGroup(bj.fromCoord('E5')).stones.length, 5, 'Bamboo Joint unites all 5 Black stones');
+
+          // Empty Triangle: D6 & E6 rejected, E7/D7/F6 accepted
+          const etStep = shapes.steps[2];
+          ['D6', 'E6'].forEach(function (badCoord) {
+            const b = GoBoard.fromSetup(9, etStep.setup);
+            const before = b.clone();
+            const idx = b.fromCoord(badCoord);
+            const res = b.play(idx);
+            assertEq(etStep.validate(before, idx, b, res).ok, false, badCoord + ' should be rejected as Empty Triangle');
+          });
+          ['E7', 'D7', 'F6'].forEach(function (goodCoord) {
+            const b = GoBoard.fromSetup(9, etStep.setup);
+            const before = b.clone();
+            const idx = b.fromCoord(goodCoord);
+            const res = b.play(idx);
+            assertEq(etStep.validate(before, idx, b, res).ok, true, goodCoord + ' should be accepted as good shape');
+          });
         });
 
         test('Snapback drill confirms Ko does NOT block multi-stone recapture', function () {
@@ -357,6 +427,13 @@
           assertEq(b.koPoint, -1, 'Ko must NOT trigger when capturing group has >1 stone');
           const snap = b.play(b.fromCoord('D5'));
           assert(snap.ok && snap.captured.length === 5, 'Snapback should capture all 5 White stones');
+        });
+
+        test('Every Strategy Coach lesson link resolves to an existing curriculum lesson', function () {
+          const lessonIds = new Set(GoDojo.Lessons.map(function (l) { return l.id; }));
+          ['liberties', 'atari-capture', 'escape', 'two-eyes', 'territory', 'good-shapes', 'bases-territory'].forEach(function (id) {
+            assert(lessonIds.has(id), 'Coach lessonId "' + id + '" must exist in GoDojo.Lessons');
+          });
         });
       });
 

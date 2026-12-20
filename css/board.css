@@ -159,3 +159,43 @@
   stroke-width: 2.2;
   pointer-events: none;
 }
+
+/* Lesson diagram markers (eyes, warnings, miai labels) */
+.lesson-marker-eye {
+  fill: rgba(21, 128, 61, 0.16);
+  stroke: #15803d;
+  stroke-width: 2.6;
+  pointer-events: none;
+}
+
+.lesson-marker-warn {
+  fill: rgba(194, 65, 12, 0.18);
+  stroke: #c2410c;
+  stroke-width: 2.5;
+  stroke-dasharray: 4 3;
+  pointer-events: none;
+}
+
+.lesson-marker-badge {
+  fill: rgba(251, 248, 243, 0.94);
+  stroke: #3b2a14;
+  stroke-width: 1.8;
+  pointer-events: none;
+}
+
+.lesson-marker-badge--eye {
+  fill: rgba(220, 252, 231, 0.95);
+  stroke: #15803d;
+}
+
+.lesson-marker-badge--warn {
+  fill: rgba(255, 237, 213, 0.96);
+  stroke: #c2410c;
+}
+
+.lesson-marker-text {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  pointer-events: none;
+  user-select: none;
+}

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Go Dojo — Learn, Play &amp; Master Go</title>
-  <meta name="description" content="Learn how to play Go through interactive lessons and tactical puzzles (ladders, snapbacks, nets, double atari), play 9×9 or 13×13 games against a local AI, and get move-by-move strategic coaching." />
+  <meta name="description" content="Learn how to play Go through interactive lessons on eyes, essential patterns (tiger's mouth, bamboo joint, bases, ponnuki, hane), and tactical puzzles, play 9×9 or 13×13 games against a local AI, and get move-by-move coaching." />
   <meta name="theme-color" id="meta-theme-color" content="#fbf8f3" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -22,7 +22,7 @@
   <meta property="og:site_name" content="Go Dojo" />
   <meta property="og:url" content="https://go-dojo.org/" />
   <meta property="og:title" content="Go Dojo — Learn, Play &amp; Master Go" />
-  <meta property="og:description" content="Learn Go through 6 interactive drills, play 9×9 or 13×13 games against a local AI, and get automated move-by-move coaching to improve your strategy." />
+  <meta property="og:description" content="Learn Go through 13 interactive lessons on eyes, essential patterns, and tactical puzzles, play 9×9 or 13×13 games against a local AI, and get automated move-by-move coaching." />
   <meta property="og:image" content="https://go-dojo.org/assets/og-preview.png" />
   <meta property="og:image:type" content="image/png" />
   <meta property="og:image:width" content="1200" />
@@ -33,7 +33,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:url" content="https://go-dojo.org/" />
   <meta name="twitter:title" content="Go Dojo — Learn, Play &amp; Master Go" />
-  <meta name="twitter:description" content="Learn Go through 6 interactive drills, play 9×9 or 13×13 games against a local AI, and get automated move-by-move strategic coaching." />
+  <meta name="twitter:description" content="Learn Go through 13 interactive lessons on eyes, essential patterns, and tactical puzzles, play 9×9 or 13×13 games against a local AI, and get automated move-by-move strategic coaching." />
   <meta name="twitter:image" content="https://go-dojo.org/assets/og-preview.png" />
   <meta name="twitter:image:alt" content="Go Dojo — Interactive Go Trainer" />
 
@@ -62,7 +62,7 @@
 
     <nav class="main-nav" role="tablist" aria-label="Main workspaces">
       <button class="nav-tab" role="tab" id="tab-learn" data-view="learn" aria-selected="false">
-        Learn <span class="nav-badge" id="nav-lessons-badge">0/10</span>
+        Learn <span class="nav-badge" id="nav-lessons-badge">0/13</span>
       </button>
       <button class="nav-tab" role="tab" id="tab-play" data-view="play" aria-selected="true">
         Play vs AI
@@ -87,7 +87,7 @@
         <aside class="card card-compact lesson-rail">
           <div class="card-header">
             <h2 class="card-title">Dojo Curriculum</h2>
-            <span class="pill pill-good" id="lessons-progress-pill">0 / 10</span>
+            <span class="pill pill-good" id="lessons-progress-pill">0 / 13</span>
           </div>
           <div class="lesson-list" id="lesson-list"></div>
         </aside>
@@ -115,7 +115,7 @@
               </div>
               <span class="pill pill-neutral" id="lesson-time-pill">~2 min</span>
             </div>
-            <p id="lesson-body" style="margin: 0 0 14px; font-size: 0.92rem;"></p>
+            <div id="lesson-body" class="lesson-body"></div>
             <div class="banner banner-primary" id="lesson-goal-box" style="margin-bottom: 12px;">
               <strong>Your task:</strong> <span id="lesson-goal-text"></span>
             </div>
@@ -125,6 +125,11 @@
               <button class="btn" id="btn-lesson-reset" type="button">Reset Step</button>
               <button class="btn btn-primary" id="btn-lesson-next" type="button" hidden>Next Step &rarr;</button>
             </div>
+          </div>
+
+          <div class="card card-compact lesson-why-card" id="lesson-why-card" hidden>
+            <h3 class="card-title" id="lesson-why-title" style="margin-bottom: 6px;">Why This Matters</h3>
+            <p id="lesson-why-text"></p>
           </div>
 
           <div class="card card-compact">
@@ -399,7 +404,7 @@
         <li><strong>Liberties &amp; Capturing:</strong> Every stone or orthogonally connected group breathes through adjacent empty intersections called <em>liberties</em>. When a group has 1 liberty left, it is in <strong>Atari</strong>. Fill its last liberty to capture and remove it!</li>
         <li><strong>No Suicide:</strong> You may not place a stone with zero liberties <em>unless</em> that move immediately captures opposing stones.</li>
         <li><strong>Ko Rule:</strong> You may not immediately recreate the exact previous board position in a back-and-forth single-stone recapture. Play one move elsewhere first.</li>
-        <li><strong>Two Eyes Live Forever:</strong> A group enclosing two separate empty intersections ("eyes") can never be captured, because the opponent cannot fill both at once.</li>
+        <li><strong>Eyes &amp; Living Groups:</strong> An <em>eye</em> is an empty intersection completely surrounded by your connected stones (including secured corners/diagonals). A group with only 1 eye can still be captured when its outside liberties run out, but a group with <strong>two separate true eyes</strong> can never be captured — the opponent cannot fill both at once. Always aim to give your groups room to make two eyes!</li>
         <li><strong>Ending the Game:</strong> When both players pass consecutively, mark any clearly dead groups and tally Chinese Area Score!</li>
       </ol>
     </div>
