@@ -117,3 +117,9 @@ go-tutorial/
 └── tests/
     └── test.html            # Automated in-browser test suite
 ```
+
+---
+
+## License
+
+This project is licensed under the [MIT License](LICENSE) — Copyright (c) 2026 Alvin Cheng-Hin Lim.
